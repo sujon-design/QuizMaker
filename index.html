@@ -142,7 +142,7 @@ pre{background:var(--cd);padding:10px;border-radius:10px;border:1px solid var(--
 #qn .qg{flex:1;overflow-y:auto;padding:8px 14px 20px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-content:start;justify-items:center}
 #qn .qg button{width:100%;max-width:48px;aspect-ratio:1;border-radius:50%;border:1.5px solid var(--bd);background:var(--cd);color:var(--tx);font:inherit;font-weight:600;cursor:pointer;padding:0}
 #qn .qg .d{background:linear-gradient(180deg,#34d399,#16a34a);border-color:transparent;color:#fff}#qn .qg .c{outline:2px solid #f59e0b;outline-offset:2px}
-@media print{#hd,#sd,#bk,.bt,.ob,.qa,.tabs{display:none!important}#hd,#mn{margin-left:0!important}body{background:#fff;color:#000}}
+@media print{#hd,#sd,#bk,.bt,.ob,.qa,.tabs{display:none!important}#hd,#mn{margin-left:0!important}body{background:#fff;color:#000}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.qr{break-inside:avoid}}
 #svs{position:fixed;right:12px;bottom:12px;z-index:80;font-size:.85rem;background:var(--cd);border:1px solid var(--bd);padding:4px 12px;border-radius:99px;display:none;color:var(--tx);box-shadow:var(--sh)}
 
 /* accents: yellow timer & current question, purple results, red delete */
@@ -455,7 +455,7 @@ function saveQ(){rd();const q=DR.q.trim();if(!q)return toast('Write the question
  if(QI===null&&o.t!='sec'&&cnt(CT)>=LIM)return toast(`প্রতি টেস্টে সর্বোচ্চ ${LIM} টি প্রশ্ন`);if(QI!==null){CT.qs[QI]=o;norm(CT);sv();toast('Updated ✔');go(TB+'/view')}else{CT.qs.push(o);norm(CT);sv();toast('Saved ✔');QIMG='';DR={q:'',o:['','','','',''],a:[],w:'',e:'',s:o.t=='sec'?o.id:o.sid};rf();scrollTo(0,0)}}
 function pView(t){let n=0;const nq=t.qs.filter(q=>q.t!='sec').length;
  const list=t.qs.map((q,i)=>{if(q.t=='sec')return `<div class="sc"><span>📂 ${E(q.q)}</span><span><button class="ob" onclick="eq(${i})">✏️</button><button class="ob r" onclick="dq(${i})">🗑️</button></span></div>`;n++;
-  return `<div class="qr"><div><b>Q${n}.</b> ${RT(q.q)}${q.img?`<img src="${E(q.img)}">`:''}${q.t=='mc'?q.o.map((o,j)=>`<p>${j+1}. ${RT(o)}</p>`).join(''):''}<p class="ra">Right Answer : ${q.t=='mc'?q.a.map(x=>x+1).join(', '):E(q.a.join(' / '))}</p></div><div class="qa"><button onclick="eq(${i})">✏️</button><button onclick="dq(${i})">🗑️</button></div></div>`}).join('');
+  return `<div class="qr"><div><b>Q${n}.</b> ${RT(q.q)}${q.img?`<img src="${E(q.img)}">`:''}${q.t=='mc'?q.o.map((o,j)=>`<p>${j+1}. ${RT(o)}</p>`).join(''):''}<p class="ra">Right Answer : ${q.t=='mc'?q.a.map(x=>x+1).join(', '):E(q.a.join(' / '))}</p>${q.e&&String(q.e).trim()?`<div class="ex">💡 ${RT(q.e)}</div>`:''}</div><div class="qa"><button onclick="eq(${i})">✏️</button><button onclick="dq(${i})">🗑️</button></div></div>`}).join('');
  return [ttl('View Questions')+`<table class="kv"><tr><td>Test Name :</td><td>${E(t.name)}</td></tr><tr><td>Total Questions</td><td>${nq} / ${LIM}</td></tr></table>
  <div class="ac"><button class="ob" onclick="print()">Export PDF</button><button class="ob" onclick="ecsv()">Export CSV</button><button class="ob" onclick="toBank()">🗃️ Save to Question Bank</button><br><button class="ob r" style="margin-top:12px" onclick="daq()">Delete All Questions</button></div>${list||'<p class="mu" style="text-align:center">No questions yet.</p>'}`]}
 const eq=i=>go(TB+'/add/'+i);
