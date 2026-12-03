@@ -131,6 +131,17 @@ pre{background:var(--cd);padding:10px;border-radius:10px;border:1px solid var(--
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(100,115,154,.35);border-radius:8px}
 .qc.rsb{display:flex;gap:8px;flex-wrap:wrap}.sh .rsb .ob{flex:1 1 0;min-width:0;width:auto;margin:0;padding:10px 2px;font-size:.9rem;text-align:center;white-space:nowrap}
 .pdfv{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#4b5563}.pdfb{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;background:var(--bg);color:var(--tx)}.pdfb .ob{margin:0;padding:8px 12px;white-space:nowrap}.pdfs{flex:1;overflow:auto;padding:12px}.pdfs img{display:block;width:100%;max-width:794px;height:auto;margin:0 auto 12px}
+.tk #qb{display:none}.inx #qb{display:block}#qb{display:none;flex:none;background:rgba(255,255,255,.16);border:0;border-radius:12px;color:#fff;font-size:1.5rem;cursor:pointer;width:38px;height:36px;line-height:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 2px 0 rgba(0,0,0,.18)}
+.inx .bar{position:sticky;top:var(--hh,60px);z-index:20;margin:0 -16px 8px;padding:10px 16px;background:radial-gradient(1200px 500px at 100% -10%,rgba(109,40,217,.10),transparent 60%),radial-gradient(900px 500px at -10% 0,rgba(16,185,129,.10),transparent 60%),var(--bg);background-attachment:fixed}
+.inx .qc{scroll-margin-top:var(--sm,130px)}
+#qnb{display:none;position:fixed;inset:0;background:rgba(4,24,17,.55);backdrop-filter:blur(2px);z-index:55}
+#qn{position:fixed;top:0;left:0;bottom:0;width:min(320px,88vw);z-index:56;transform:translateX(-100%);transition:.25s;display:flex;flex-direction:column;background:var(--bg);color:var(--tx);box-shadow:8px 0 30px rgba(5,30,20,.3)}
+#qn.open{transform:none}#qn .qh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;font-weight:600;color:#fff;background:linear-gradient(120deg,var(--t1),var(--t2))}
+#qn .qh button{background:rgba(255,255,255,.18);border:0;border-radius:10px;color:#fff;width:34px;height:34px;font-size:1.1rem;cursor:pointer}
+#qn .qs{padding:8px 14px;font-size:.9rem;color:var(--mu);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#qn .qg{flex:1;overflow-y:auto;padding:8px 14px 20px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-content:start;justify-items:center}
+#qn .qg button{width:100%;max-width:48px;aspect-ratio:1;border-radius:50%;border:1.5px solid var(--bd);background:var(--cd);color:var(--tx);font:inherit;font-weight:600;cursor:pointer;padding:0}
+#qn .qg .d{background:linear-gradient(180deg,#34d399,#16a34a);border-color:transparent;color:#fff}#qn .qg .c{outline:2px solid #f59e0b;outline-offset:2px}
 @media print{#hd,#sd,#bk,.bt,.ob,.qa,.tabs{display:none!important}#hd,#mn{margin-left:0!important}body{background:#fff;color:#000}}
 #svs{position:fixed;right:12px;bottom:12px;z-index:80;font-size:.85rem;background:var(--cd);border:1px solid var(--bd);padding:4px 12px;border-radius:99px;display:none;color:var(--tx);box-shadow:var(--sh)}
 
@@ -173,7 +184,7 @@ pre{background:var(--cd);padding:10px;border-radius:10px;border:1px solid var(--
 </head>
 <body>
 <aside id="sd"><div id="lg" class="lg"></div><nav id="nv" onclick="mo(0)"></nav></aside><div id="bk" onclick="mo(0)"></div>
-<header id="hd"><button id="mb" onclick="mo(1)">☰</button><span id="ht"></span><span style="width:36px"></span></header>
+<header id="hd"><button id="mb" onclick="mo(1)">☰</button><button id="qb" onclick="qnO()" aria-label="প্রশ্নের তালিকা">☰</button><span id="ht"></span><span style="width:36px"></span></header>
 <main id="mn"></main><div id="toast"></div><div id="svs"></div>
 <script>
 const D=document,$=s=>D.querySelector(s);
@@ -240,7 +251,7 @@ function shell(title,menu,t,body){
  $('#mn').innerHTML=`<div class="pg">${body}</div>`;mo(0);scrollTo(0,0)}
 const IM=[['🏠','Institution','#/'],['👤','Profile','#/profile'],['🗂️','Category','#/cat'],['↕️','Reorder','#/reorder'],['✏️','Practice','#/practice'],['🎓','Students','#/students'],['🗃️','Question Bank','#/qbank'],['🛟','Support','#/support'],['🚪','Logout','#/logout']];
 const inst=(title,body)=>{TB='';shell(title,IM,null,body)};
-function route(){clearInterval(TM);D.body.classList.remove('tk');D.body.dataset.th='';
+function route(){clearInterval(TM);D.body.classList.remove('inx');qnC();D.body.classList.remove('tk');D.body.dataset.th='';
  const p=(location.hash.slice(2)||'').split('/'),v=p[0];
  if(v==='take'&&p[2]!=='p')return take(p[1],false);
  if(v==='sp')return spPage(p[1],p[2]);
@@ -563,12 +574,21 @@ async function startT(id,prac){const t=TT,nm=$('#cn')?$('#cn').value.trim():'',i
  let q=t.qs.map((x,i)=>i).filter(i=>t.qs[i].t!='sec');if(t.shuffle){const g={};q.forEach(i=>(g['k'+(t.qs[i].sid||'')]=g['k'+(t.qs[i].sid||'')]||[]).push(i));q=Object.values(g).flatMap(a=>a.sort(()=>Math.random()-.5))}
  R={st:Date.now(),t,prac,q,ans:{},chk:{},i:0,left:t.time*60,rid,nm:nm||'Anonymous',inf};
  if(t.time)TM=setInterval(()=>{R.left--;tk();if(R.left<=0)finT(1)},1000);drawT()}
+/* ===== প্রশ্ন-নম্বর মেনু (পরীক্ষা চলাকালীন) ===== */
+const ansd=x=>{const a=R.ans[x];return !!(a&&String(a).trim()&&a.length)};
+function qnO(){if(!R)return;let b=$('#qnb');if(!b){b=D.createElement('div');b.id='qnb';b.onclick=qnC;D.body.appendChild(b);const a=D.createElement('aside');a.id='qn';D.body.appendChild(a)}
+ const n=R.q.length,d=R.q.filter(ansd).length,one=R.t.display!='all';
+ $('#qn').innerHTML=`<div class="qh"><span>প্রশ্নসমূহ</span><button onclick="qnC()" aria-label="বন্ধ করুন">✕</button></div><div class="qs"><span>🟢 উত্তর দেওয়া: <b>${d}</b></span><span>⚪ বাকি: <b>${n-d}</b></span></div><div class="qg">${R.q.map((x,k)=>`<button class="${ansd(x)?'d':''} ${one&&k==R.i?'c':''}" onclick="qnGo(${k})">${k+1}</button>`).join('')}</div>`;
+ b.style.display='block';$('#qn').classList.add('open')}
+function qnC(){const b=$('#qnb');if(b)b.style.display='none';const a=$('#qn');if(a)a.classList.remove('open')}
+function qnGo(k){qnC();if(R.t.display!='all'){R.i=k;drawT();scrollTo(0,0)}else{stk();const e=$('#q'+R.q[k]);if(e)e.scrollIntoView({block:'start'})}}
+function stk(){const h=$('#hd'),b=$('.bar');if(!h||!b)return;const hh=h.offsetHeight;D.documentElement.style.setProperty('--hh',hh+'px');D.documentElement.style.setProperty('--sm',(hh+b.offsetHeight+10)+'px')}
 function tk(){const e=$('#tm');if(e){const m=Math.floor(R.left/60),s=R.left%60;e.textContent='⏱ '+m+':'+String(s).padStart(2,'0');e.style.color=R.left<=30?'var(--er)':''}}
 const hasA=x=>{const a=R.ans[x];return a&&a.length};
 function drawT(){const t=R.t,one=t.display!='all',n=R.q.length;
  $('#mn').innerHTML=`<div class="pg"><div class="bar"><b>${one?`Question ${R.i+1} / ${n}`:`${n} Questions`}</b>${t.time?'<span class="tm" id="tm"></span>':''}</div>`+
  (one?qh(R.i)+`<div class="row"><button class="ob" onclick="R.i--;drawT()" ${R.i?'':'disabled'}>← Prev</button>${R.i<n-1?`<button class="bt" onclick="R.i++;drawT()">Next →</button>`:`<button class="bt" style="background:var(--ok)" onclick="finT()">Submit</button>`}</div><div class="pal">${R.q.map((x,k)=>`<button class="${hasA(x)?'d':''} ${k==R.i?'c':''}" onclick="R.i=${k};drawT()">${k+1}</button>`).join('')}</div>${R.i<n-1?`<div class="ac" style="margin-top:16px"><button class="ob r" onclick="finT()">Submit Test</button></div>`:''}`
-  :R.q.map((x,k)=>qh(k)).join('')+`<div class="ac"><button class="bt" style="background:var(--ok)" onclick="finT()">Submit</button></div>`)+'</div>';tk()}
+  :R.q.map((x,k)=>qh(k)).join('')+`<div class="ac"><button class="bt" style="background:var(--ok)" onclick="finT()">Submit</button></div>`)+'</div>';D.body.classList.add('inx');stk();tk()}
 function qh(k){const t=R.t,qi=R.q[k],q=t.qs[qi],a=R.ans[qi],pv=k?t.qs[R.q[k-1]]:null,sx=q.sid?t.qs.find(y=>y.t=='sec'&&y.id==q.sid):null,hd=sx&&(t.display!='all'||!pv||pv.sid!=q.sid)?`<div class="sc" style="margin:-4px 0 10px">📂 ${E(sx.q)}</div>`:'';const lock=R.prac&&(R.chk[qi]||(q.t=='mc'&&a&&a.length>=q.a.length));let b='';
  if(q.t=='mc')b=(q.a.length>1?`<p class="mu">Select ${q.a.length} answers</p>`:'')+q.o.map((o,j)=>{const s=a&&a.includes(j);let c=s?'sel':'';if(lock){if(q.a.includes(j))c='ok';else if(s)c='bad'}return `<div class="op ${c}" onclick="pk(${qi},${j})"><span>${t.opt=='alpha'?'ABCDE'[j]:j+1}</span>${RT(o)}</div>`}).join('');
  else b=`<input value="${E(a||'')}" placeholder="Type your answer" oninput="R.ans[${qi}]=this.value" ${lock?'disabled':''}>`+(R.prac&&!lock?`<button class="ob" style="margin-top:8px" onclick="R.chk[${qi}]=1;rq(${qi})">Check</button>`:'')+(lock?`<p class="ok">Answer: ${E(q.a.join(' / '))}</p>`:'');
@@ -578,7 +598,7 @@ function pk(qi,j){const q=R.t.qs[qi];if(R.prac&&(R.chk[qi]||(R.ans[qi]&&R.ans[qi
  if(q.a.length>1)a=a.includes(j)?a.filter(x=>x!=j):[...a,j];else a=a[0]===j?[]:[j];R.ans[qi]=a;rq(qi)}
 const ok=(q,a)=>q.t=='sa'?!!(a&&q.a.some(x=>x.toLowerCase()==String(a).trim().toLowerCase())):!!(a&&a.length==q.a.length&&q.a.every(x=>a.includes(x)));
 function grade(t,qs,ans){let c=0,w=0,u=0;qs.forEach(i=>{const a=ans[i];if(!(a&&String(a).trim()&&a.length))u++;else if(ok(t.qs[i],a))c++;else w++});return{c,w,u,score:+(c*t.mark-w*t.neg).toFixed(2)}}
-function finT(auto){const un=R.q.filter(x=>!hasA(x)).length;if(!auto&&!confirm(un?`${un} unanswered. Submit?`:'Submit test?'))return;clearInterval(TM);
+function finT(auto){const un=R.q.filter(x=>!hasA(x)).length;if(!auto&&!confirm(un?`${un} unanswered. Submit?`:'Submit test?'))return;clearInterval(TM);D.body.classList.remove('inx');qnC();
  if(R.prac)return showRes(grade(R.t,R.q,R.ans),1);subm()}
 async function subm(){const t=R.t,msg=x=>{$('#mn').innerHTML='<div class="pg">'+x+'</div>'};
  msg('<p class="mu" style="text-align:center;margin-top:40px">জমা হচ্ছে… অনুগ্রহ করে অপেক্ষা করুন</p>');let r;
