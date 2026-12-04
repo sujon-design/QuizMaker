@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MCQ Quiz Maker</title>
+<link rel="icon" id="fav" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Practice &amp; Exam">
+<meta property="og:description" content="MCQ পরীক্ষা ও অনুশীলন">
+<meta property="og:image" content="https://sujon-design.github.io/QuizMaker/icon.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://sujon-design.github.io/QuizMaker/icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--n:#064e3b;--t1:#10b981;--t2:#047857;--bg:#eef7f2;--cd:#fff;--tx:#17302a;--mu:#5b7068;--c1:#5b21b6;--c2:#a855f7;--ok:#16a34a;--er:#dc2626;--bd:#cfe3d8;--sh:0 4px 18px rgba(10,60,40,.09);--sh2:0 10px 28px rgba(4,120,87,.22)}
@@ -205,7 +215,7 @@ async function api(a,d){if(/PASTE/.test(API)){toast('index.html-এ API লি�
  let r;try{const x=await fetch(API,{method:'POST',body:JSON.stringify({...d,a,tk:sessionStorage.getItem('qm_tk')||''})});r=await x.json()}catch(e){if(a!='sub'&&a!='saveMeta'&&a!='saveQs')toast('নেটওয়ার্ক সমস্যা — আবার চেষ্টা করুন');throw e}
  if(r&&r.auth){sessionStorage.removeItem('qm_tk');DB=null;const er=new Error('auth');er.auth=1;loginPg();toast('সেশন শেষ — আবার লগইন করুন');throw er}
  return r}
-const metaStr=()=>JSON.stringify({inst:DB.inst,cf:DB.cf,cats:DB.cats,tests:DB.tests.map(t=>{const o={...t};if(t.qs)o.nq=cnt(t);delete o.qs;delete o.results;return o})});
+const metaStr=()=>JSON.stringify({inst:DB.inst,icon:DB.icon,cf:DB.cf,cats:DB.cats,tests:DB.tests.map(t=>{const o={...t};if(t.qs)o.nq=cnt(t);delete o.qs;delete o.results;return o})});
 const setSt=x=>{const e=$('#svs');if(!e)return;e.style.display=x?'block':'none';e.textContent=x};
 function sv(){pend=1;clearTimeout(svT);svT=setTimeout(flush,600);setSt('⏳ সংরক্ষণ হচ্ছে…')}
 async function flush(){if(!DB){pend=0;return}if(busy){svT=setTimeout(flush,400);return}busy=1;pend=0;
@@ -246,12 +256,12 @@ const ttl=x=>`<h1 class="ttl">${x}</h1>`;
 function shell(title,menu,t,body){
  $('#ht').textContent=title;$('#hd').className=t?'t':'';$('#sd').className=t?'t':'';
  const h=location.hash||'#/';
- $('#lg').innerHTML=t?`<div class="tn">${E(t.name)}</div>`:`<i>🎯</i><div class="ins">${E(DB.inst)} ✅</div>`;
+ $('#lg').innerHTML=t?`<div class="tn">${E(t.name)}</div>`:`<i>${DB.icon?`<img src="${E(DB.icon)}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`:'🎯'}</i><div class="ins">${E(DB.inst)} ✅</div>`;
  $('#nv').innerHTML=menu.map(m=>`<a href="${m[2]}" class="${h===m[2]||(t&&m[2].length>TB.length&&h.startsWith(m[2]))?'on':''}"><i>${m[0]}</i>${m[1]}</a>`).join('');
  $('#mn').innerHTML=`<div class="pg">${body}</div>`;mo(0);scrollTo(0,0)}
 const IM=[['🏠','Institution','#/'],['👤','Profile','#/profile'],['🗂️','Category','#/cat'],['↕️','Reorder','#/reorder'],['✏️','Practice','#/practice'],['🎓','Students','#/students'],['🗃️','Question Bank','#/qbank'],['🛟','Support','#/support'],['🚪','Logout','#/logout']];
 const inst=(title,body)=>{TB='';shell(title,IM,null,body)};
-function route(){clearInterval(TM);D.body.classList.remove('inx');qnC();D.body.classList.remove('tk');D.body.dataset.th='';
+function route(){icoApply();clearInterval(TM);D.body.classList.remove('inx');qnC();D.body.classList.remove('tk');D.body.dataset.th='';
  const p=(location.hash.slice(2)||'').split('/'),v=p[0];
  if(v==='take'&&p[2]!=='p')return take(p[1],false);
  if(v==='sp')return spPage(p[1],p[2]);
@@ -293,7 +303,16 @@ function dc(i){if(DB.cats.length<2)return toast('Keep at least one category');if
 function pRe(){inst('Reorder',ttl('Reorder')+DB.tests.map((t,i)=>`<div class="li"><span>${i+1}. ${E(t.name)}</span><button class="ob" onclick="mv(${i},-1)">▲</button><button class="ob" onclick="mv(${i},1)">▼</button></div>`).join(''))}
 function mv(i,d){const j=i+d;if(j<0||j>=DB.tests.length)return;[DB.tests[i],DB.tests[j]]=[DB.tests[j],DB.tests[i]];sv();pRe()}
 function pPr(){inst('Practice',ttl('Practice')+(DB.tests.map((t,i)=>`<div class="tc"><b>${i+1}</b><a href="#/take/${t.id}/p">${E(t.name)}</a><button>▶</button></div>`).join('')||'<p class="mu">No tests.</p>'))}
-function pPf(){inst('Profile',ttl('Profile')+`<div class="fm"><input id="in" value="${E(DB.inst)}"><button class="bt" onclick="DB.inst=$('#in').value.trim()||DB.inst;sv();toast('Saved ✔');pPf()">Save</button></div><h3 style="text-align:center;margin-top:24px">🔐 অ্যাডমিন লগইন পরিবর্তন</h3><div class="fm"><input id="cu" placeholder="Username" value="${E(DB.user||'')}"><input id="cp0" type="password" placeholder="বর্তমান পাসওয়ার্ড"><input id="cp1" type="password" placeholder="নতুন পাসওয়ার্ড"><button class="bt" onclick="chPw()">Update</button></div>`)}
+// ===== সিস্টেম আইকন (শুধু অ্যাডমিন) =====
+function icoApply(){const l=D.getElementById('fav');if(l)l.href=DB&&DB.icon?DB.icon:'icon.png'}
+async function icoPick(inp){const f=inp.files[0];inp.value='';if(!f)return;if(!/^image\//.test(f.type))return toast('ছবি বাছাই করুন');
+ const u=URL.createObjectURL(f),im=new Image();im.src=u;try{await im.decode()}catch(e){URL.revokeObjectURL(u);return toast('ছবিটি পড়া যায়নি')}
+ const c=D.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),s=Math.min(im.naturalWidth,im.naturalHeight);g.fillStyle='#fff';g.fillRect(0,0,512,512);g.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,512,512);URL.revokeObjectURL(u);
+ DB.icon=c.toDataURL('image/jpeg',.9);sv();icoApply();toast('আইকন সেট হয়েছে ✔');pPf()}
+async function icoDl(){if(!DB.icon)return toast('আগে একটি আইকন বাছাই করুন');const im=new Image();im.src=DB.icon;await im.decode();const c=D.createElement('canvas');c.width=c.height=512;c.getContext('2d').drawImage(im,0,0,512,512);
+ c.toBlob(b=>{const a=D.createElement('a');a.href=URL.createObjectURL(b);a.download='icon.png';a.click()},'image/png')}
+function icoReset(){if(!DB.icon||!confirm('আগের ডিফল্ট আইকনে ফিরে যাবেন?'))return;delete DB.icon;sv();icoApply();toast('ডিফল্ট আইকন ✔');pPf()}
+function pPf(){inst('Profile',ttl('Profile')+`<div class="fm"><input id="in" value="${E(DB.inst)}"><button class="bt" onclick="DB.inst=$('#in').value.trim()||DB.inst;sv();toast('Saved ✔');pPf()">Save</button></div><h3 style="text-align:center;margin-top:24px">🖼️ সিস্টেম আইকন</h3><div class="fm"><div class="lg" style="border:0;padding:0"><i>${DB.icon?`<img src="${E(DB.icon)}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`:'🎯'}</i></div><input id="icf" type="file" accept="image/*" hidden onchange="icoPick(this)"><button class="bt" onclick="$('#icf').click()">🖼️ আইকন বাছাই করুন</button><button class="ob" onclick="icoDl()">⬇ icon.png ডাউনলোড (GitHub-এর জন্য)</button><button class="ob r" onclick="icoReset()">↺ ডিফল্ট আইকন</button><p class="mu" style="font-size:.85rem">অ্যাপের ভেতরে (মেনু ও ট্যাব) আইকন সাথে সাথে বদলে যায়। <b>হোয়াটসঅ্যাপ লিংকে</b> বদলাতে হলে ডাউনলোড করা <b>icon.png</b> ফাইলটি GitHub-এ <b>index.html-এর পাশে</b> একই নামে আপলোড (Replace) করুন। এরপর হোয়াটসঅ্যাপে নতুন ছবি আসতে কিছু সময় লাগতে পারে।</p></div><h3 style="text-align:center;margin-top:24px">🔐 অ্যাডমিন লগইন পরিবর্তন</h3><div class="fm"><input id="cu" placeholder="Username" value="${E(DB.user||'')}"><input id="cp0" type="password" placeholder="বর্তমান পাসওয়ার্ড"><input id="cp1" type="password" placeholder="নতুন পাসওয়ার্ড"><button class="bt" onclick="chPw()">Update</button></div>`)}
 function pSp(){inst('Support',ttl('Support')+`<div class="qc"><b>Backup & Restore</b><p class="mu">সব ডাটা আপনার Google Drive-এর “QuizMaker_Data” ফোল্ডারে সংরক্ষিত থাকে। এখান থেকে টেস্ট, প্রশ্ন, ফলাফল ও শিক্ষার্থীর তথ্যের ব্যাকআপ নিতে পারবেন। (প্রশ্নব্যাংক Drive-এ আলাদাভাবে সংরক্ষিত — ব্যাকআপে নেই।)</p>
  <button class="ob" onclick="bk()">⬇ Download Backup</button><button class="ob" onclick="rs()">⬆ Restore Backup</button></div>
  <div class="qc"><b>Tips</b><p>1. Create a test → Add questions (or paste many via CSV/Import).<br>2. Settings → set time, marks, status = Published.<br>3. Copy the test link and share it — শিক্ষার্থীরা লিংক খুলেই পরীক্ষা দিতে পারবে।</p></div>`)}
