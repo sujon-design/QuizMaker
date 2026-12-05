@@ -272,7 +272,7 @@ function route(){icoApply();clearInterval(TM);D.body.classList.remove('inx');qnC
  if(!DB)return init();
  if(v==='take')return take(p[1],true);
  if(v==='t'){const t=tst(p[1]);if(!t)return go('#/');const h=location.hash;if(!t.qs)$('#mn').innerHTML='<div class="pg"><p class="mu" style="text-align:center;margin-top:40px">লোড হচ্ছে…</p></div>';return ensureQs(t).then(()=>{if(location.hash==h)adm(t,p[2]||'dash',p[3])}).catch(()=>{})}
- ({'':home,create:pCreate,cat:pCat,reorder:pRe,practice:pPr,profile:pPf,support:pSp,students:()=>pStu(p[1]),qbank:()=>pBank(p[1])}[v]||home)()}
+ ({'':home,create:pCreate,cat:pCat,reorder:pRe,practice:pPr,profile:pPf,support:pSp,students:()=>pStu(p[1]),qbank:()=>pBank(p[1]),...(window.PWA_R||{})}[v]||home)()}
 
 /* ===== Admin login ===== */
 const authed=()=>!!sessionStorage.getItem('qm_tk');
@@ -701,5 +701,6 @@ async function bSave(sid){const g=CT.qs.filter(x=>x.t=='mc');if(!g.length)return
 
 route();
 </script>
+<script src="pwa-admin.js"></script>
 </body>
 </html>
