@@ -1,0 +1,37 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#064e3b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Exam"><link rel="apple-touch-icon" href="pwa-icon-192.png"><link rel="icon" href="pwa-icon-192.png"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet"><title>Install App</title><style>
+:root{--n:#064e3b;--t1:#10b981;--t2:#047857;--bg:#eef7f2;--cd:#fff;--tx:#17302a;--mu:#5b7068;--c1:#5b21b6;--c2:#a855f7;--er:#dc2626;--bd:#cfe3d8}
+*{box-sizing:border-box;margin:0;padding:0}html{-webkit-tap-highlight-color:transparent}
+body{font:16px/1.6 'Hind Siliguri',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+#hd{position:sticky;top:0;z-index:30;padding:14px;text-align:center;color:#fff;font-size:1.2rem;font-weight:600;background:linear-gradient(120deg,#052e22,#065f46 55%,#0f8a5f);box-shadow:0 6px 22px rgba(5,46,34,.35)}
+.pg{max-width:640px;margin:0 auto;padding:18px 14px 40px}
+h2{font-size:1.25rem;margin:6px 0 14px;color:var(--n)}
+.cd{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:18px;box-shadow:0 4px 18px rgba(10,60,40,.09);margin-bottom:14px}
+input{width:100%;padding:12px 14px;border:1.5px solid var(--bd);border-radius:12px;font:inherit;margin:8px 0;background:#fff;color:var(--tx)}
+.bt{display:block;width:100%;border:0;border-radius:999px;padding:13px 20px;font:700 1.1rem 'Hind Siliguri',sans-serif;color:#fff;cursor:pointer;text-align:center;text-decoration:none;background:linear-gradient(180deg,#2fbf86,#059669 52%,#047857);box-shadow:0 4px 0 #065f46,0 10px 20px rgba(5,150,105,.3);margin-top:8px}
+.bt.g{background:#e7f1ec;color:var(--n);box-shadow:none}
+.mu{color:var(--mu);font-size:.95rem}.er{color:var(--er);margin-top:6px;min-height:1.4em}
+.tc{display:flex;margin:0 0 14px;border-radius:18px;overflow:hidden;background:linear-gradient(120deg,var(--c1),var(--c2) 75%);box-shadow:0 10px 24px rgba(109,40,217,.28);min-height:76px;color:#fff;cursor:pointer}
+.tc b{width:50px;display:grid;place-items:center;background:rgba(255,255,255,.16);border-right:1px solid rgba(255,255,255,.35);font-weight:600;font-size:1.2rem}
+.tc span{flex:1;padding:12px 16px;display:flex;align-items:center;font-size:1.15rem;font-weight:500}
+.tc i{width:54px;display:grid;place-items:center;border-left:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);font-style:normal;font-size:1.5rem}
+.ic{width:84px;height:84px;border-radius:50%;display:block;margin:6px auto 10px}
+</style></head><body><div id="hd">📲 অ্যাপ ইন্সটল</div><div class="pg" id="m"></div><script>
+const API='https://script.google.com/macros/s/AKfycbwEUndKwUS2Gb-BYYt-G2wD8ayYj85Nw5zAaGHALCr8BE_ReLuSwq8Yw8iThgDdBxPX/exec',$=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bn2en=s=>String(s).replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c));
+async function api(d){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)});return await r.json()}catch(e){return{err:'ইন্টারনেট সংযোগ নেই বা সার্ভারে পৌঁছানো যায়নি'}}}
+const TK='qm_pwa_tok';const getTok=()=>{try{return localStorage.getItem(TK)||''}catch(e){return''}},setTok=t=>{try{localStorage.setItem(TK,t)}catch(e){}},clrTok=()=>{try{localStorage.removeItem(TK)}catch(e){}};
+function useManifest(){if(!document.querySelector('link[rel=manifest]')){const l=document.createElement('link');l.rel='manifest';l.href='manifest-student.json';document.head.appendChild(l)}if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+let DP=null;const K=new URLSearchParams(location.search).get('k')||'';
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;if(getTok())show2()});
+window.addEventListener('appinstalled',()=>{$('#m').innerHTML='<div class="cd"><h2>✅ ইন্সটল হয়েছে</h2><p class="mu">হোম স্ক্রিনের অ্যাপ আইকন থেকে অ্যাপটি খুলুন।</p><a class="bt" href="student.html">অ্যাপ খুলুন</a></div>'});
+function show1(msg){$('#m').innerHTML=`<div class="cd"><img class="ic" src="pwa-icon-192.png" alt=""><h2 style="text-align:center">অ্যাপ ইন্সটল করতে কোড দিন</h2><p class="mu" style="text-align:center">শিক্ষক আপনাকে যে কোডটি দিয়েছেন সেটি লিখুন।</p><input id="cd" placeholder="কোড" autocomplete="off" autocapitalize="off"><div class="er" id="er">${E(msg||'')}</div><button class="bt" id="go">নিশ্চিত করুন</button></div>`;
+ $('#go').onclick=async()=>{const c=bn2en($('#cd').value.trim());if(!c)return;$('#go').disabled=true;const r=await api({a:'pwaVerify',k:K,code:c});if(r.ok){setTok(r.tok);useManifest();show2()}else{$('#go').disabled=false;$('#er').textContent=r.err||'ত্রুটি'}}}
+function show2(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ $('#m').innerHTML=`<div class="cd"><h2>✅ কোড সঠিক</h2>${DP?'<button class="bt" id="ins">📲 অ্যাপ ইন্সটল করুন</button>':ios?'<p>iPhone/iPad-এ: Safari-র <b>Share</b> বাটন → <b>Add to Home Screen</b> চাপুন। তারপর হোম স্ক্রিনের অ্যাপ খুলুন, প্রয়োজনে একই কোড আবার দিন।</p>':'<p class="mu">ইন্সটল অপশন তৈরি হচ্ছে… না এলে ব্রাউজার মেনু (⋮) থেকে <b>Install app / Add to Home screen</b> চাপুন।</p>'}<a class="bt g" href="student.html">ইন্সটল ছাড়াই ব্রাউজারে খুলুন</a></div>`;
+ const b=$('#ins');if(b)b.onclick=async()=>{DP.prompt();await DP.userChoice;DP=null}}
+(function(){if(standalone()){location.replace('student.html');return}
+ if(!K&&!getTok()){$('#m').innerHTML='<div class="cd"><h2>লিংকটি সঠিক নয়</h2><p class="mu">অ্যাডমিনের কাছ থেকে সম্পূর্ণ ইন্সটল লিংক নিন।</p></div>';return}
+ if(getTok()){useManifest();show2()}else show1()})();
+</script></body></html>

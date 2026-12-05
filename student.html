@@ -1,0 +1,38 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#064e3b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Exam"><link rel="apple-touch-icon" href="pwa-icon-192.png"><link rel="icon" href="pwa-icon-192.png"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet"><title>Institution Panel</title><style>
+:root{--n:#064e3b;--t1:#10b981;--t2:#047857;--bg:#eef7f2;--cd:#fff;--tx:#17302a;--mu:#5b7068;--c1:#5b21b6;--c2:#a855f7;--er:#dc2626;--bd:#cfe3d8}
+*{box-sizing:border-box;margin:0;padding:0}html{-webkit-tap-highlight-color:transparent}
+body{font:16px/1.6 'Hind Siliguri',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+#hd{position:sticky;top:0;z-index:30;padding:14px;text-align:center;color:#fff;font-size:1.2rem;font-weight:600;background:linear-gradient(120deg,#052e22,#065f46 55%,#0f8a5f);box-shadow:0 6px 22px rgba(5,46,34,.35)}
+.pg{max-width:640px;margin:0 auto;padding:18px 14px 40px}
+h2{font-size:1.25rem;margin:6px 0 14px;color:var(--n)}
+.cd{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:18px;box-shadow:0 4px 18px rgba(10,60,40,.09);margin-bottom:14px}
+input{width:100%;padding:12px 14px;border:1.5px solid var(--bd);border-radius:12px;font:inherit;margin:8px 0;background:#fff;color:var(--tx)}
+.bt{display:block;width:100%;border:0;border-radius:999px;padding:13px 20px;font:700 1.1rem 'Hind Siliguri',sans-serif;color:#fff;cursor:pointer;text-align:center;text-decoration:none;background:linear-gradient(180deg,#2fbf86,#059669 52%,#047857);box-shadow:0 4px 0 #065f46,0 10px 20px rgba(5,150,105,.3);margin-top:8px}
+.bt.g{background:#e7f1ec;color:var(--n);box-shadow:none}
+.mu{color:var(--mu);font-size:.95rem}.er{color:var(--er);margin-top:6px;min-height:1.4em}
+.tc{display:flex;margin:0 0 14px;border-radius:18px;overflow:hidden;background:linear-gradient(120deg,var(--c1),var(--c2) 75%);box-shadow:0 10px 24px rgba(109,40,217,.28);min-height:76px;color:#fff;cursor:pointer}
+.tc b{width:50px;display:grid;place-items:center;background:rgba(255,255,255,.16);border-right:1px solid rgba(255,255,255,.35);font-weight:600;font-size:1.2rem}
+.tc span{flex:1;padding:12px 16px;display:flex;align-items:center;font-size:1.15rem;font-weight:500}
+.tc i{width:54px;display:grid;place-items:center;border-left:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);font-style:normal;font-size:1.5rem}
+.ic{width:84px;height:84px;border-radius:50%;display:block;margin:6px auto 10px}
+</style><style>#ex{position:fixed;inset:0;z-index:50;background:#fff;display:none;flex-direction:column}#ex.on{display:flex}#ex .b{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#064e3b;color:#fff}#ex .b button{border:0;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;font:600 1rem inherit;padding:8px 14px;cursor:pointer}#ex iframe{flex:1;border:0;width:100%}</style></head><body><div id="hd">🏫 Institution Panel</div><div class="pg" id="m"><p class="mu" style="text-align:center">লোড হচ্ছে…</p></div>
+<div id="ex"><div class="b"><button onclick="closeEx()">← ফিরে যান</button><span id="exn" style="flex:1;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></span></div><iframe id="fr" title="exam"></iframe></div><script>
+const API='https://script.google.com/macros/s/AKfycbwEUndKwUS2Gb-BYYt-G2wD8ayYj85Nw5zAaGHALCr8BE_ReLuSwq8Yw8iThgDdBxPX/exec',$=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bn2en=s=>String(s).replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c));
+async function api(d){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)});return await r.json()}catch(e){return{err:'ইন্টারনেট সংযোগ নেই বা সার্ভারে পৌঁছানো যায়নি'}}}
+const TK='qm_pwa_tok';const getTok=()=>{try{return localStorage.getItem(TK)||''}catch(e){return''}},setTok=t=>{try{localStorage.setItem(TK,t)}catch(e){}},clrTok=()=>{try{localStorage.removeItem(TK)}catch(e){}};
+function useManifest(){if(!document.querySelector('link[rel=manifest]')){const l=document.createElement('link');l.rel='manifest';l.href='manifest-student.json';document.head.appendChild(l)}if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+function act(msg){$('#m').innerHTML=`<div class="cd"><img class="ic" src="pwa-icon-192.png" alt=""><h2 style="text-align:center">অ্যাপ চালু করুন</h2><p class="mu" style="text-align:center">শিক্ষকের দেওয়া কোডটি লিখুন।</p><input id="cd" placeholder="কোড" autocomplete="off" autocapitalize="off"><div class="er" id="er">${E(msg||'')}</div><button class="bt" id="go">চালু করুন</button></div>`;
+ $('#go').onclick=async()=>{const c=bn2en($('#cd').value.trim());if(!c)return;$('#go').disabled=true;const r=await api({a:'pwaActivate',code:c});if(r.ok){setTok(r.tok);load()}else{$('#go').disabled=false;$('#er').textContent=r.err||'ত্রুটি'}}}
+async function load(){const t=getTok();if(!t)return act();useManifest();$('#m').innerHTML='<p class="mu" style="text-align:center">লোড হচ্ছে…</p>';
+ const r=await api({a:'pwaList',tok:t});
+ if(r.auth){clrTok();return act('অ্যাক্সেস বাতিল হয়েছে। নতুন কোড দিন')}
+ if(r.err)return $('#m').innerHTML=`<div class="cd"><p class="er">${E(r.err)}</p><button class="bt" onclick="load()">আবার চেষ্টা করুন</button></div>`;
+ $('#hd').textContent=r.inst||'Institution Panel';
+ $('#m').innerHTML='<h2>Published Tests</h2>'+(r.tests.map((x,i)=>`<div class="tc" data-i="${E(x.id)}" data-n="${E(x.name)}"><b>${i+1}</b><span>${E(x.name)}</span><i>▶</i></div>`).join('')||'<p class="mu">এখন কোনো টেস্ট প্রকাশিত নেই।</p>')+'<button class="bt g" onclick="load()">🔄 রিফ্রেশ</button>';
+ document.querySelectorAll('.tc').forEach(e=>e.onclick=()=>openEx(e.dataset.i,e.dataset.n))}
+function openEx(id,n){$('#exn').textContent=n;$('#fr').src='index.html#/take/'+encodeURIComponent(id);$('#ex').classList.add('on')}
+function closeEx(){$('#ex').classList.remove('on');$('#fr').src='about:blank'}
+load();
+</script></body></html>
