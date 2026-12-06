@@ -262,7 +262,7 @@ function shell(title,menu,t,body){
  $('#lg').innerHTML=t?`<div class="tn">${E(t.name)}</div>`:`<i>${DB.icon?`<img class="icoi" src="${E(DB.icon)}" alt="">`:'🎯'}</i><div class="ins">${E(DB.inst)} ✅</div>`;
  $('#nv').innerHTML=menu.map(m=>`<a href="${m[2]}" class="${h===m[2]||(t&&m[2].length>TB.length&&h.startsWith(m[2]))?'on':''}"><i>${m[0]}</i>${m[1]}</a>`).join('');
  $('#mn').innerHTML=`<div class="pg">${body}</div>`;mo(0);scrollTo(0,0)}
-const IM=[['🏠','Institution','#/'],['👤','Profile','#/profile'],['🗂️','Category','#/cat'],['↕️','Reorder','#/reorder'],['✏️','Practice','#/practice'],['🎓','Students','#/students'],['🗃️','Question Bank','#/qbank'],['🛟','Support','#/support'],['🚪','Logout','#/logout']];
+const IM=[['🏠','Institution','#/'],['👤','Profile','#/profile'],['🗂️','Category','#/cat'],['↕️','Reorder','#/reorder'],['✏️','Practice','#/practice'],['🎓','Students','#/students'],['🗃️','Question Bank','#/qbank'],['🔎','Search','#/search'],['🛟','Support','#/support'],['🚪','Logout','#/logout']];
 const inst=(title,body)=>{TB='';shell(title,IM,null,body)};
 function route(){icoApply();clearInterval(TM);D.body.classList.remove('inx');qnC();D.body.classList.remove('tk');D.body.dataset.th='';
  const p=(location.hash.slice(2)||'').split('/'),v=p[0];
@@ -273,7 +273,7 @@ function route(){icoApply();clearInterval(TM);D.body.classList.remove('inx');qnC
  if(!DB)return init();
  if(v==='take')return take(p[1],true);
  if(v==='t'){const t=tst(p[1]);if(!t)return go('#/');const h=location.hash;if(!t.qs)$('#mn').innerHTML='<div class="pg"><p class="mu" style="text-align:center;margin-top:40px">লোড হচ্ছে…</p></div>';return ensureQs(t).then(()=>{if(location.hash==h)adm(t,p[2]||'dash',p[3])}).catch(()=>{})}
- ({'':home,create:pCreate,cat:pCat,reorder:pRe,practice:pPr,profile:pPf,support:pSp,students:()=>pStu(p[1]),qbank:()=>pBank(p[1]),...(window.PWA_R||{})}[v]||home)()}
+ ({'':home,create:pCreate,cat:pCat,reorder:pRe,practice:pPr,profile:pPf,support:pSp,students:()=>pStu(p[1]),qbank:()=>pBank(p[1]),search:pSearch,...(window.PWA_R||{})}[v]||home)()}
 
 /* ===== Admin login ===== */
 const authed=()=>!!sessionStorage.getItem('qm_tk');
@@ -699,6 +699,21 @@ async function bGo(sid,tid){const t=tst(tid),sc=secVal('bqs');if(sc===null)retur
 async function toBank(){let sb=[];try{sb=await bSubs()}catch(e){return toast('Question Bank পাওয়া যাচ্ছে না')}
  sheet('কোন বিষয়ে সংরক্ষণ করবেন?',[...sb.map(b=>[E(b.lb)+` (${b.n})`,()=>bSave(b.id)]),['➕ নতুন বিষয়',async()=>{const n=(prompt('বিষয়ের নাম')||'').trim();if(n)bSave(await bNew(n))}]])}
 async function bSave(sid){const g=CT.qs.filter(x=>x.t=='mc');if(!g.length)return toast('কোনো MCQ নেই');const n=await bAdd(sid,g);toast(n+' টি প্রশ্ন ব্যাংকে সংরক্ষিত ✔')}
+
+/* ===== Search: সিস্টেমে/টেস্টে আগে থেকে থাকা প্রশ্ন খোঁজা (ডাবল প্রশ্ন এড়াতে) ===== */
+let SRL=null;
+const sn=s=>bn2en(String(s||'').replace(/<\/?(?:b|i|u|sup|sub|f|r|r3)>/g,'').replace(/[|]/g,' ')).toLowerCase().replace(/\s+/g,' ').trim();
+function pSearch(){
+ inst('Search',ttl('Search')+`<p class="mu" style="margin-bottom:8px">প্রশ্নের অক্ষর, শব্দ বা পুরো প্রশ্ন লিখুন — সব টেস্ট ও প্রশ্নব্যাংকে মিলে যাওয়া প্রশ্ন নিচে আসবে।</p><div class="tbw" onmousedown="event.preventDefault()"><div class="tb">${TG.map(x=>`<button onclick="rtw('${x[0]}')">${x[1]}</button>`).join('')}</div><div class="tb m"><button title="ভগ্নাংশ" onclick="rtw('f')"><span class="mf"><span>a</span><span>b</span></span></button><button title="বর্গমূল" onclick="rtw('r')">√x</button><button title="ঘনমূল" onclick="rtw('r3')">∛x</button><i class="sp"></i>${[...'π∞±×÷≠≈≤≥°∑∫θαβΔ∠△∴∈∪∩⊂→∥⟂'].map(c=>`<button onclick="ins('${c}')">${c}</button>`).join('')}</div><div class="tbl" id="tbl">Applies to: <b>Search</b></div></div><textarea id="sq" class="rtf" data-lb="Search" rows="3" placeholder="Search question…" style="width:100%;margin-top:8px"></textarea><div id="pvw" class="pvw"></div><div id="sres" class="mu" style="margin-top:12px">প্রশ্ন লোড হচ্ছে…</div>`);
+ SRL=null;api('allQs',{}).then(r=>{if(!$('#sres'))return;SRL=(r.list||[]).map(x=>(x.k=sn(x.q.q),x));srRun()}).catch(()=>{if($('#sres'))$('#sres').innerHTML='<span class="er">প্রশ্ন লোড হয়নি — আবার চেষ্টা করুন</span>'})}
+function srRun(){const el=$('#sres'),qe=$('#sq');if(!el||!qe)return;if(!SRL)return;const q=sn(qe.value);
+ if(!q){el.innerHTML='মোট '+SRL.length+' টি প্রশ্ন খোঁজার জন্য প্রস্তুত।';return}
+ const w=q.split(' '),m=SRL.filter(x=>w.every(t=>x.k.includes(t)));
+ if(!m.length){el.innerHTML='✅ এই লেখায় কোনো প্রশ্ন পাওয়া যায়নি — নতুন প্রশ্ন তৈরি করা যায়।';return}
+ el.innerHTML=`<p style="margin-bottom:8px"><b>${m.length}</b> টি প্রশ্ন মিলেছে${m.length>50?' (প্রথম ৫০টি দেখানো হচ্ছে)':''}</p>`+m.slice(0,50).map(x=>{const z=x.q,ex=x.k==q;
+  const body=z.t=='mc'?(z.o||[]).map((o,j)=>`<div class="op ${(z.a||[]).includes(j)?'ok':''}" style="pointer-events:none"><span>${j+1}</span><div class="ot">${RT(o)}</div></div>`).join(''):`<p class="ok">Answer: ${E((z.a||[]).join(' / '))}</p>`;
+  return `<div class="qc" style="background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px"><div class="mu" style="font-size:.9rem">${x.s=='b'?'🗃️ প্রশ্নব্যাংক':'📝 টেস্ট'}: <b>${E(x.n)}</b>${ex?' · <b style="color:#dc2626">⚠️ হুবহু একই প্রশ্ন</b>':''}</div><div style="margin:6px 0"><b>${RT(z.q)}</b>${z.img?' 🖼️':''}</div>${body}${z.e?`<p class="mu" style="margin-top:6px">💡 ${RT(z.e)}</p>`:''}</div>`}).join('')}
+D.addEventListener('input',e=>{if(e.target.id=='sq')srRun()});
 
 route();
 </script>
