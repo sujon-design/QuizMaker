@@ -268,10 +268,11 @@ function route(){icoApply();clearInterval(TM);D.body.classList.remove('inx');qnC
  const p=(location.hash.slice(2)||'').split('/'),v=p[0];
  if(v==='take'&&p[2]!=='p')return take(p[1],false);
  if(v==='sp')return spPage(p[1],p[2]);
+ if(v==='pp')return take(p[1],true,true);
  if(v==='logout'){sessionStorage.removeItem('qm_tk');DB=null;STUC=null;location.hash='#/';return}
  if(!authed())return loginPg();
  if(!DB)return init();
- if(v==='take')return take(p[1],true);
+ if(v==='take')return take(p[1],true,false);
  if(v==='t'){const t=tst(p[1]);if(!t)return go('#/');const h=location.hash;if(!t.qs)$('#mn').innerHTML='<div class="pg"><p class="mu" style="text-align:center;margin-top:40px">লোড হচ্ছে…</p></div>';return ensureQs(t).then(()=>{if(location.hash==h)adm(t,p[2]||'dash',p[3])}).catch(()=>{})}
  ({'':home,create:pCreate,cat:pCat,reorder:pRe,practice:pPr,profile:pPf,support:pSp,students:()=>pStu(p[1]),qbank:()=>pBank(p[1]),search:pSearch,...(window.PWA_R||{})}[v]||home)()}
 
@@ -525,7 +526,7 @@ const YN=[[1,'Yes'],[0,'No']];
 function pSet(t){return [ttl('Settings')+F('Test Name','s_name',t.name)+`<label class="f">Test Description</label><textarea id="s_desc" rows="4">${E(t.desc)}</textarea>`+F('Admin Password','s_pw',t.pw)+F('Test Time (Minutes) — 0 = no timer','s_time',t.time,'number')+F('Mark for each correct answer','s_mark',t.mark,'number')+F('Negative Mark for each wrong answer','s_neg',t.neg,'number')
  +SL('Students can view their results after the test ?','s_sr',YN,t.showRes)+SL('ভুল প্রশ্নের গণনা (শিক্ষার্থীর উত্তরপত্রে)','s_wm',[['t','শুধু এই টেস্টে'],['a','সব টেস্ট মিলিয়ে']],t.wm||'t')+SL("'উত্তর দেয়নি' এমন প্রশ্নের গণনা (শিক্ষার্থীর উত্তরপত্রে)",'s_um',[['t','শুধু এই টেস্টে'],['a','সব টেস্ট মিলিয়ে']],t.um||'t')+SL('How many times can students take the test ?','s_tr',[[1,'One Time'],[2,'Two Times'],[3,'Three Times'],[5,'Five Times'],[0,'Unlimited']],t.tries)+SL('Shuffle Questions ?','s_sh',YN.slice().reverse(),t.shuffle)
  +SL('Display Questions','s_dp',[['one','One by one'],['all','All at once']],t.display)+SL('Question Options','s_op',[['num','Numeric'],['alpha','Alphabetic']],t.opt)+SL('Themes','s_th',[['','Default'],['dark','Dark'],['rose','Rose']],t.th)
- +SL('Who can take your test ?','s_wh',[['any','Anyone (Browser Tracking)'],['anon','Anonymous (no name)']],t.who)+SL('Do you need additional info field ?','s_in',YN.slice().reverse(),t.info)+SL('Test Status','s_st',[['published','Published'],['closed','Closed'],['done','Done']],t.status)
+ +SL('Who can take your test ?','s_wh',[['any','Anyone (Browser Tracking)'],['anon','Anonymous (no name)']],t.who)+SL('Do you need additional info field ?','s_in',YN.slice().reverse(),t.info)+SL('Test Status','s_st',[['published','Published'],['practice','Preview (Practice)'],['closed','Closed'],['done','Done']],t.status)
  +`<div class="ac" style="margin-top:22px"><button class="bt" onclick="saveS()">Save</button></div>`]}
 function saveS(){const t=CT,g=i=>$('#'+i).value;Object.assign(t,{name:g('s_name').trim()||t.name,desc:g('s_desc'),pw:g('s_pw'),time:+g('s_time')||0,mark:+g('s_mark')||0,neg:+g('s_neg')||0,showRes:+g('s_sr'),tries:+g('s_tr'),wm:g('s_wm'),um:g('s_um'),shuffle:+g('s_sh'),display:g('s_dp'),opt:g('s_op'),th:g('s_th'),who:g('s_wh'),info:+g('s_in'),status:g('s_st')});sv();toast('Settings saved ✔')}
 const resMap=(t,l)=>(l||[]).map(r=>r.status=='done'?{...r,score:+((r.c||0)*t.mark-(r.w||0)*t.neg).toFixed(2)}:r);
@@ -590,17 +591,18 @@ function rv(t,qi,a,k,n,u){const q=t.qs[qi];const b=q.t=='mc'?q.o.map((o,j)=>`<di
  return `<div class="qc"><div class="qt">${k+1}. ${RT(q.q)}</div>${q.img?`<img src="${E(q.img)}">`:''}${b}${q.e?`<div class="ex">💡 ${RT(q.e)}</div>`:''}${u?`<div class="ex" style="border-color:#64748b">⚪ এই প্রশ্নের উত্তর আপনি মোট <b>${u}</b> বার দেননি${u>1?' (আগে '+(u-1)+' বার)':''}</div>`:''}${n?`<div class="ex" style="border-color:#e5484d">❌ এই প্রশ্নে আপনি মোট <b>${n}</b> বার ভুল করেছেন${n>1?' (আগে '+(n-1)+' বার)':''}</div>`:''}</div>`}
 
 /* ===== candidate: take test / practice ===== */
-async function take(id,prac){D.body.classList.add('tk');D.body.dataset.th='';$('#sd').className='';$('#hd').className='t';$('#ht').textContent='MCQ Quiz';mo(0);
+let PBF=false;
+async function take(id,prac,pb){if(pb!==undefined)PBF=pb;D.body.classList.add('tk');D.body.dataset.th='';$('#sd').className='';$('#hd').className='t';$('#ht').textContent='MCQ Quiz';mo(0);
  const set=h=>{$('#mn').innerHTML='<div class="pg">'+h+'</div>';scrollTo(0,0)},h0=location.hash;
  set('<p class="mu" style="text-align:center;margin-top:40px">লোড হচ্ছে…</p>');let t;
- try{if(prac){t=tst(id);if(t)await ensureQs(t)}else t=(await api('pub',{id})).t}catch(e){if(e&&e.auth)return;return set(ttl('সংযোগ হয়নি')+'<div class="ac"><button class="bt" onclick="route()">আবার চেষ্টা করুন</button></div>')}
+ try{if(prac&&PBF)t=(await api('pubp',{id})).t;else if(prac){t=tst(id);if(t)await ensureQs(t)}else t=(await api('pub',{id})).t}catch(e){if(e&&e.auth)return;return set(ttl('সংযোগ হয়নি')+'<div class="ac"><button class="bt" onclick="route()">আবার চেষ্টা করুন</button></div>')}
  if(location.hash!=h0)return;TT=t;D.body.dataset.th=t?t.th:'';$('#ht').textContent=t?t.name:'MCQ Quiz';
  if(!t)return set(ttl('Test not found')+'<p class="mu" style="text-align:center">টেস্টটি পাওয়া যায়নি।</p>'+(authed()?'<div class="ac"><a class="bt" href="#/">Home</a></div>':''));
  const n=t.qs.filter(q=>q.t!='sec').length;let blk='';
  if(!prac&&t.status!='published')blk='This test is closed.';else if(!n)blk='This test has no questions.';
  set(ttl(E(t.name))+`<p>${E(t.desc).replace(/\n/g,'<br>')}</p><div class="st"><div><b>${n}</b>Questions</div><div><b>${t.time||'∞'}</b>Minutes</div><div><b>+${t.mark}</b>Correct</div><div><b>−${t.neg}</b>Wrong</div></div>
  ${blk?`<p class="er">${blk}</p>`:`<div class="fm">${!prac&&t.who!='anon'?'<p class="mu" style="margin-bottom:-6px">আপনার নির্দিষ্ট নাম বা কোড লিখুন — প্রতিবার একই নাম/কোড ব্যবহার করুন, তাহলে আপনার সব পরীক্ষার তথ্য একসাথে জমা থাকবে।</p><input id="cn" placeholder="Student Name / Code" value="'+E(localStorage.getItem('qm_code')||'')+'">':''}${!prac&&t.info?'<input id="ci" placeholder="Additional Info (ID / Phone)">':''}<button class="bt" onclick="startT('${t.id}',${!!prac})">${prac?'Start Practice':'Start Test'}</button></div>`}
- ${prac?`<div class="ac"><a class="ob" href="#/t/${t.id}">← Admin panel</a></div>`:''}`)}
+ ${prac&&!PBF?`<div class="ac"><a class="ob" href="#/t/${t.id}">← Admin panel</a></div>`:''}`)}
 async function startT(id,prac){const t=TT,nm=$('#cn')?$('#cn').value.trim():'',inf=$('#ci')?$('#ci').value.trim():'';
  if(!prac&&t.who!='anon'&&!nm)return toast('আপনার নাম বা কোড দিন');
  const rid=uid();
@@ -644,7 +646,7 @@ async function subm(){const t=R.t,msg=x=>{$('#mn').innerHTML='<div class="pg">'+
  if(r.key)R.q.forEach(qi=>{const k=r.key[qi];if(k){t.qs[qi].a=k.a;t.qs[qi].e=k.e;R.wn[qi]=k.n||1}});
  showRes(r.g,!!r.key)}
 function showRes(g,show){const t=R.t;
- $('#mn').innerHTML='<div class="pg">'+ttl(show?'Result':'Submitted')+(show?`<div class="sc2">${g.score}<small> / ${+(R.q.length*t.mark).toFixed(2)}</small></div><div class="st"><div><b class="ok">${g.c}</b>Correct</div><div><b class="er" style="margin:0">${g.w}</b>Wrong</div><div><b>${g.u}</b>Skipped</div></div><div class="ac"><button class="bt" onclick="take('${t.id}',${!!R.prac})">${R.prac?'Practice again':'Done'}</button> ${R.prac?`<a class="ob" href="#/t/${t.id}">← Admin</a>`:''}</div><h3 style="margin:10px 0">${R.prac?'Review':'আপনার ভুল উত্তরসমূহ'}</h3>`+(R.prac?R.q.map((qi,k)=>rv(t,qi,R.ans[qi],k)).join(''):(R.q.filter(qi=>R.wn&&R.wn[qi]).map(qi=>rv(t,qi,R.ans[qi],R.q.indexOf(qi),R.wn[qi])).join('')||'<p class="ok" style="text-align:center">🎉 কোনো ভুল উত্তর নেই!</p>'))+(!R.prac&&R.un?'<h3 style="margin:24px 0 10px">উত্তর দেয়নি এমন প্রশ্নসমূহ</h3>'+(R.q.filter(qi=>R.un[qi]).map(qi=>rv(t,qi,R.ans[qi],R.q.indexOf(qi),0,R.un[qi])).join('')||'<p class="ok" style="text-align:center">🎉 কোনো প্রশ্ন বাদ যায়নি!</p>'):''):`<p style="text-align:center">Thank you! Your answers have been submitted.</p><div class="ac"><button class="bt" onclick="take('${t.id}',false)">Done</button></div>`)+'</div>';scrollTo(0,0)}
+ $('#mn').innerHTML='<div class="pg">'+ttl(show?'Result':'Submitted')+(show?`<div class="sc2">${g.score}<small> / ${+(R.q.length*t.mark).toFixed(2)}</small></div><div class="st"><div><b class="ok">${g.c}</b>Correct</div><div><b class="er" style="margin:0">${g.w}</b>Wrong</div><div><b>${g.u}</b>Skipped</div></div><div class="ac"><button class="bt" onclick="take('${t.id}',${!!R.prac})">${R.prac?'Practice again':'Done'}</button> ${R.prac&&!PBF?`<a class="ob" href="#/t/${t.id}">← Admin</a>`:''}</div><h3 style="margin:10px 0">${R.prac?'Review':'আপনার ভুল উত্তরসমূহ'}</h3>`+(R.prac?R.q.map((qi,k)=>rv(t,qi,R.ans[qi],k)).join(''):(R.q.filter(qi=>R.wn&&R.wn[qi]).map(qi=>rv(t,qi,R.ans[qi],R.q.indexOf(qi),R.wn[qi])).join('')||'<p class="ok" style="text-align:center">🎉 কোনো ভুল উত্তর নেই!</p>'))+(!R.prac&&R.un?'<h3 style="margin:24px 0 10px">উত্তর দেয়নি এমন প্রশ্নসমূহ</h3>'+(R.q.filter(qi=>R.un[qi]).map(qi=>rv(t,qi,R.ans[qi],R.q.indexOf(qi),0,R.un[qi])).join('')||'<p class="ok" style="text-align:center">🎉 কোনো প্রশ্ন বাদ যায়নি!</p>'):''):`<p style="text-align:center">Thank you! Your answers have been submitted.</p><div class="ac"><button class="bt" onclick="take('${t.id}',false)">Done</button></div>`)+'</div>';scrollTo(0,0)}
 /* ===== Question Bank (Google Drive via Apps Script; 1000 প্রশ্ন/ফাইল) ===== */
 let BQ={sid:'',s:'',p:0};
 const cl=()=>{const o=$('.ov');if(o)o.remove()};

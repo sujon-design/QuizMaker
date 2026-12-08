@@ -14,6 +14,7 @@ input{width:100%;padding:12px 14px;border:1.5px solid var(--bd);border-radius:12
 .tc b{width:50px;display:grid;place-items:center;background:rgba(255,255,255,.16);border-right:1px solid rgba(255,255,255,.35);font-weight:600;font-size:1.2rem}
 .tc span{flex:1;padding:12px 16px;display:flex;align-items:center;font-size:1.15rem;font-weight:500}
 .tc i{width:54px;display:grid;place-items:center;border-left:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);font-style:normal;font-size:1.5rem}
+.rw{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 14px}.rw h2{margin:0}.rw .bt{width:auto;margin:0;padding:8px 16px;font-size:.95rem;box-shadow:none;white-space:nowrap}.tc.pr{background:linear-gradient(120deg,#047857,#10b981);box-shadow:0 10px 24px rgba(4,120,87,.28)}
 .ic{width:84px;height:84px;border-radius:50%;display:block;margin:6px auto 10px}
 </style><style>#ex{position:fixed;inset:0;z-index:50;background:#fff;display:none;flex-direction:column}#ex.on{display:flex}#ex .b{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#064e3b;color:#fff}#ex .b button{border:0;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;font:600 1rem inherit;padding:8px 14px;cursor:pointer}#ex iframe{flex:1;border:0;width:100%}</style></head><body><div id="hd">🏫 Institution Panel</div><div class="pg" id="m"><p class="mu" style="text-align:center">লোড হচ্ছে…</p></div>
 <div id="ex"><div class="b"><button onclick="closeEx()">← ফিরে যান</button><span id="exn" style="flex:1;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></span></div><iframe id="fr" title="exam"></iframe></div><script>
@@ -30,9 +31,10 @@ async function load(){const t=getTok();if(!t)return act();useManifest();$('#m').
  if(r.auth){clrTok();return act('অ্যাক্সেস বাতিল হয়েছে। নতুন কোড দিন')}
  if(r.err)return $('#m').innerHTML=`<div class="cd"><p class="er">${E(r.err)}</p><button class="bt" onclick="load()">আবার চেষ্টা করুন</button></div>`;
  $('#hd').textContent=r.inst||'Institution Panel';
- $('#m').innerHTML='<h2>Published Tests</h2>'+(r.tests.map((x,i)=>`<div class="tc" data-i="${E(x.id)}" data-n="${E(x.name)}"><b>${i+1}</b><span>${E(x.name)}</span><i>▶</i></div>`).join('')||'<p class="mu">এখন কোনো টেস্ট প্রকাশিত নেই।</p>')+'<button class="bt g" onclick="load()">🔄 রিফ্রেশ</button>';
- document.querySelectorAll('.tc').forEach(e=>e.onclick=()=>openEx(e.dataset.i,e.dataset.n))}
-function openEx(id,n){$('#exn').textContent=n;$('#fr').src='index.html#/take/'+encodeURIComponent(id);$('#ex').classList.add('on')}
+ const row=(a,c)=>a.map((x,i)=>`<div class="tc ${c}" data-i="${E(x.id)}" data-n="${E(x.name)}" data-p="${c?1:0}"><b>${i+1}</b><span>${E(x.name)}</span><i>▶</i></div>`).join('');
+ $('#m').innerHTML='<div class="rw"><h2>Published Tests</h2><button class="bt g" onclick="load()">🔄 রিফ্রেশ</button></div>'+(row(r.tests,'')||'<p class="mu">এখন কোনো টেস্ট প্রকাশিত নেই।</p>')+'<h2 style="margin-top:22px">Preview (Practice)</h2>'+(row(r.prac||[],'pr')||'<p class="mu">এখন কোনো অনুশীলনের টেস্ট নেই।</p>');
+ document.querySelectorAll('.tc').forEach(e=>e.onclick=()=>openEx(e.dataset.i,e.dataset.n,e.dataset.p=='1'))}
+function openEx(id,n,p){$('#exn').textContent=n;$('#fr').src='index.html#/'+(p?'pp':'take')+'/'+encodeURIComponent(id);$('#ex').classList.add('on')}
 function closeEx(){$('#ex').classList.remove('on');$('#fr').src='about:blank'}
 load();
 </script></body></html>
