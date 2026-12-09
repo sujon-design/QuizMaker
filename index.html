@@ -69,7 +69,6 @@ label.f{display:block;margin:14px 0 4px;font-size:1.05rem;font-weight:500}
 .pvw{margin:0 0 10px;padding:8px 12px;border-radius:12px;border:1.5px dashed var(--t2);background:var(--cd)}.pvw:empty{display:none}
 .mf{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.95em;line-height:1.25}
 .mf>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}.mf>span:last-child{padding:0 4px}
-.bn{font-size:1.2em;font-weight:600;line-height:1}
 .mr{white-space:nowrap}.mr>span{border-top:1.5px solid currentColor;padding:0 2px;margin-left:1px}.mr sup{font-size:.6em}
 .tb .mf{font-size:.7rem;margin:0}
 .orow{display:flex;gap:10px;align-items:center;margin-bottom:10px}
@@ -207,7 +206,6 @@ const RT=s=>E(s).replace(/&lt;(\/?)(b|i|u|sup|sub)&gt;/g,'<$1$2>')
  .replace(/&lt;f&gt;([\s\S]*?)\|([\s\S]*?)&lt;\/f&gt;/g,'<span class="mf"><span>$1</span><span>$2</span></span>')
  .replace(/&lt;r&gt;([\s\S]*?)&lt;\/r&gt;/g,'<span class="mr">√<span>$1</span></span>')
  .replace(/&lt;r3&gt;([\s\S]*?)&lt;\/r3&gt;/g,'<span class="mr"><sup>3</sup>√<span>$1</span></span>')
- .replace(/[০-৯]+/g,'<span class="bn">$&</span>')
  .replace(/\n/g,'<br>');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const bn2en=s=>String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
