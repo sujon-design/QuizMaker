@@ -15,13 +15,14 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://sujon-design.github.io/QuizMaker/icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;500;600;700&text=%E0%A7%A7&display=swap" rel="stylesheet">
 <style>
 :root{--n:#064e3b;--t1:#10b981;--t2:#047857;--bg:#eef7f2;--cd:#fff;--tx:#17302a;--mu:#5b7068;--c1:#5b21b6;--c2:#a855f7;--ok:#16a34a;--er:#dc2626;--bd:#cfe3d8;--sh:0 4px 18px rgba(10,60,40,.09);--sh2:0 10px 28px rgba(4,120,87,.22)}
 [data-th=dark]{--bg:#09140f;--cd:#112219;--tx:#e6f5ec;--mu:#9bbdaa;--bd:#244535;--sh:0 4px 18px rgba(0,0,0,.4)}
 [data-th=rose]{--bg:#fff3f6;--t1:#f43f5e;--t2:#fb923c;--bd:#f6d3dc;--c1:#f43f5e;--c2:#fb923c}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-tap-highlight-color:transparent}
-body{font:16px/1.6 'Hind Siliguri',system-ui,sans-serif;background:radial-gradient(1200px 500px at 100% -10%,rgba(109,40,217,.10),transparent 60%),radial-gradient(900px 500px at -10% 0,rgba(16,185,129,.10),transparent 60%),var(--bg);background-attachment:fixed;color:var(--tx);min-height:100vh}
+body{font:16px/1.6 'Noto Serif Bengali','Hind Siliguri',system-ui,sans-serif;background:radial-gradient(1200px 500px at 100% -10%,rgba(109,40,217,.10),transparent 60%),radial-gradient(900px 500px at -10% 0,rgba(16,185,129,.10),transparent 60%),var(--bg);background-attachment:fixed;color:var(--tx);min-height:100vh}
 #hd{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:12px 14px;color:#fff;font-size:1.2rem;font-weight:600;letter-spacing:.2px;background:linear-gradient(120deg,#052e22,#065f46 55%,#0f8a5f);box-shadow:0 6px 22px rgba(5,46,34,.35)}
 #hd.t{background:linear-gradient(120deg,var(--t1),var(--t2))}
 #ht{flex:1;text-align:center}#mb{background:rgba(255,255,255,.14);border:0;border-radius:10px;color:#fff;font-size:1.5rem;cursor:pointer;width:38px;height:36px;line-height:1}
@@ -38,7 +39,7 @@ body{font:16px/1.6 'Hind Siliguri',system-ui,sans-serif;background:radial-gradie
 .tk #sd,.tk #mb{display:none}.tk #hd,.tk #mn{margin-left:0}
 .pg{max-width:780px;margin:0 auto;padding:16px}
 .ttl{margin:4px auto 18px;padding:14px 12px;text-align:center;font-size:1.5rem;font-weight:600;color:#fff;border-radius:16px;background:linear-gradient(120deg,var(--t2),#7c3aed 55%,var(--t1));box-shadow:var(--sh2)}
-.bt{display:inline-block;border:0;border-radius:12px;padding:12px 28px;font:600 1.1rem 'Hind Siliguri',sans-serif;color:#fff;cursor:pointer;text-decoration:none;text-align:center;background:linear-gradient(120deg,var(--t2),#0f9d6a 55%,var(--t1));box-shadow:0 8px 20px rgba(5,150,105,.32);transition:.2s}
+.bt{display:inline-block;border:0;border-radius:12px;padding:12px 28px;font:600 1.1rem 'Noto Serif Bengali','Hind Siliguri',sans-serif;color:#fff;cursor:pointer;text-decoration:none;text-align:center;background:linear-gradient(120deg,var(--t2),#0f9d6a 55%,var(--t1));box-shadow:0 8px 20px rgba(5,150,105,.32);transition:.2s}
 .bt:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(5,150,105,.42);filter:brightness(1.05)}.bt:active{transform:translateY(0) scale(.98)}
 .ob{display:inline-block;border:1.5px solid var(--bd);background:var(--cd);color:var(--tx);border-radius:12px;padding:9px 16px;cursor:pointer;font:inherit;text-decoration:none;margin:3px;box-shadow:0 2px 6px rgba(10,60,40,.06);transition:.18s}
 .ob:hover{border-color:var(--t2);box-shadow:0 5px 14px rgba(5,150,105,.15);transform:translateY(-1px)}.ob:active{transform:scale(.98)}
@@ -57,7 +58,7 @@ label.f{display:block;margin:14px 0 4px;font-size:1.05rem;font-weight:500}
 .li{display:flex;align-items:center;gap:6px;background:var(--cd);padding:10px 14px;border-radius:14px;margin-bottom:10px;border:1px solid var(--bd);box-shadow:var(--sh)}.li span{flex:1}
 .kv{width:100%;border-collapse:separate;border-spacing:0;margin:8px 0 14px;border-radius:12px;overflow:hidden}.kv td,.rt td,.rt th{padding:10px;border:1px solid var(--bd);background:var(--cd)}.rt{width:100%;border-collapse:collapse}.rt th{background:linear-gradient(120deg,rgba(5,150,105,.12),rgba(16,185,129,.12));font-weight:600}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
-.tabs button{padding:11px 2px;border:1.5px solid var(--bd);border-radius:12px;background:var(--cd);color:var(--tx);font:500 .95rem 'Hind Siliguri',sans-serif;cursor:pointer;transition:.15s;box-shadow:0 2px 6px rgba(10,60,40,.05)}
+.tabs button{padding:11px 2px;border:1.5px solid var(--bd);border-radius:12px;background:var(--cd);color:var(--tx);font:500 .95rem 'Noto Serif Bengali','Hind Siliguri',sans-serif;cursor:pointer;transition:.15s;box-shadow:0 2px 6px rgba(10,60,40,.05)}
 .tabs button:hover{border-color:var(--t2);color:var(--t2)}.tabs button:active{background:rgba(5,150,105,.14)}
 .row2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}.row2 .ob{flex:1;min-width:100px;padding:16px 8px}
 .tbw{position:sticky;top:54px;z-index:20;background:var(--bg);padding:6px 0 4px;margin:4px 0 8px}
