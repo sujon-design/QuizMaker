@@ -203,11 +203,12 @@ pre{background:var(--cd);padding:10px;border-radius:10px;border:1px solid var(--
 <script>
 const D=document,$=s=>D.querySelector(s);
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const RT=s=>E(s).replace(/&lt;(\/?)(b|i|u|sup|sub)&gt;/g,'<$1$2>')
- .replace(/&lt;f&gt;([\s\S]*?)\|([\s\S]*?)&lt;\/f&gt;/g,'<span class="mf"><span>$1</span><span>$2</span></span>')
- .replace(/&lt;r&gt;([\s\S]*?)&lt;\/r&gt;/g,'<span class="mr"><em class="rs">√</em><span>$1</span></span>')
- .replace(/&lt;r3&gt;([\s\S]*?)&lt;\/r3&gt;/g,'<span class="mr"><sup>3</sup><em class="rs">√</em><span>$1</span></span>')
- .replace(/\n/g,'<br>');
+const RR=/&lt;(r|r3|rn)&gt;((?:(?!&lt;(?:r|r3|rn)&gt;)[\s\S])*?)&lt;\/\1&gt;/g;
+const RT=s=>{let h=E(s).replace(/&lt;(\/?)(b|i|u|sup|sub)&gt;/g,'<$1$2>');
+ for(let i=0;i<12;i++){const n=h.replace(RR,(m,t,c)=>{let x='';if(t=='r3')x='<sup>3</sup>';else if(t=='rn'){const k=c.indexOf('|');if(k>=0&&c.slice(0,k).indexOf('<')<0){x='<sup>'+c.slice(0,k)+'</sup>';c=c.slice(k+1)}}return `<span class="mr">${x}<em class="rs">√</em><span>${c}</span></span>`});if(n===h)break;h=n}
+ return h.replace(/&lt;f&gt;([\s\S]*?)\|([\s\S]*?)&lt;\/f&gt;/g,'<span class="mf"><span>$1</span><span>$2</span></span>')
+ .replace(/&lt;ov&gt;([\s\S]*?)&lt;\/ov&gt;/g,'<span style="border-top:1.5px solid currentColor;padding-top:1px">$1</span>')
+ .replace(/\n/g,'<br>')};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const bn2en=s=>String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
 const mk=(name,pw,cat,qs=[])=>({id:uid(),name,pw,cat,desc:'',time:10,mark:1,neg:0,showRes:1,tries:0,shuffle:0,display:'one',opt:'num',th:'',who:'any',info:0,status:'closed',qs,nq:0});
@@ -421,7 +422,7 @@ function formHTML(){const T=(k,l)=>`<button class="ob ${QT==k?'g':''}" onclick="
  return ttl(QI!==null?'Edit Question':'Add Question')+`<div class="tabs"><button onclick="txt()">Text</button><button onclick="go(TB+'/imp')">CSV</button><button onclick="pimg()">Image</button><button onclick="limg()">Link</button><button onclick="qbk()">QB</button></div>
  <div class="row2">${T('mc','Multiple Choice')}${T('sa','Short Answer')}${T('sec','Add Section')}</div>
  ${QT=='sec'?'':secSel('fs',DR.s)}<textarea id="fq" class="rtf" data-lb="Question" rows="${QT=='sec'?2:5}" placeholder="${QT=='sec'?'Section title':'Question'}">${E(DR.q)}</textarea>
- ${QT=='sec'?'':`<div class="tbw" onmousedown="event.preventDefault()"><div class="tb">${TG.map(x=>`<button onclick="rtw('${x[0]}')">${x[1]}</button>`).join('')}</div><div class="tb m"><button title="ভগ্নাংশ" onclick="rtw('f')"><span class="mf"><span>a</span><span>b</span></span></button><button title="বর্গমূল" onclick="rtw('r')">√x</button><button title="ঘনমূল" onclick="rtw('r3')">∛x</button><i class="sp"></i>${[...'π∞±×÷≠≈≤≥°∑∫θαβΔ∠△∴∈∪∩⊂→∥⟂'].map(c=>`<button onclick="ins('${c}')">${c}</button>`).join('')}</div><div class="tbl" id="tbl">Applies to: <b>Question</b></div></div><div id="pvw" class="pvw"></div>`}
+ ${QT=='sec'?'':`<div class="tbw" onmousedown="event.preventDefault()"><div class="tb">${TG.map(x=>`<button onclick="rtw('${x[0]}')">${x[1]}</button>`).join('')}</div><div class="tb m"><button title="ভগ্নাংশ" onclick="rtw('f')"><span class="mf"><span>a</span><span>b</span></span></button><button title="বর্গমূল" onclick="rtw('r')">√x</button><button title="n-তম মূল (ঘনমূল, ৪র্থ মূল…)" onclick="rtw('rn')">ⁿ√x</button><button title="উপরে দাগ" onclick="rtw('ov')"><span style="border-top:1.5px solid currentColor;padding:0 3px">x</span></button><i class="sp"></i>${[...'π∞±×÷≠≈≤≥°∑∫θαβΔ∠△∴∈∪∩⊂→∥⟂λμσφωρΣΩ⇒⇔∀∃∅≡≅∼∝∂∇∘⊥⊆⊇∉′″‰'].map(c=>`<button onclick="ins('${c}')">${c}</button>`).join('')}</div><div class="tbl" id="tbl">Applies to: <b>Question</b></div></div><div id="pvw" class="pvw"></div>`}
  ${QIMG?`<div class="ac"><img src="${E(QIMG)}"><br><button class="ob r" onclick="QIMG='';rd();rf()">Remove image</button></div>`:''}
  ${QT=='mc'?DR.o.map((o,j)=>`<div class="orow"><input id="o${j}" class="rtf" data-lb="Option ${j+1}" placeholder="Option${j+1}" value="${E(o)}"><input type="checkbox" id="k${j}" ${DR.a.includes(j)?'checked':''}></div>`).join(''):''}
  ${QT=='sa'?`<input id="fw" placeholder="Correct answer(s), separate with comma" value="${E(DR.w)}" style="margin-bottom:10px">`:''}
@@ -432,6 +433,7 @@ const fld=()=>AF&&D.body.contains(AF)?AF:$('#fq');
 function ins(t,c){const x=fld();if(!x)return;const s=x.selectionStart,e=x.selectionEnd;x.setRangeText(t,s,e,'end');if(c!=null){x.setSelectionRange(s+c,s+c)}x.focus();upv()}
 function rtw(g){const x=fld();if(!x)return;const sel=x.value.slice(x.selectionStart,x.selectionEnd);
  if(g=='f')return ins(`<f>${sel}|</f>`,sel?sel.length+4:3);
+ if(g=='rn')return ins(`<rn>|${sel}</rn>`,4);
  ins(`<${g}>${sel}</${g}>`,sel?null:g.length+2)}
 function upv(){const x=fld(),p=$('#pvw');if(p)p.innerHTML=x&&x.value.trim()?RT(x.value):''}
 D.addEventListener('focusin',e=>{const t=e.target;if(t.classList&&t.classList.contains('rtf')){AF=t;const l=$('#tbl');if(l)l.innerHTML='Applies to: <b>'+t.dataset.lb+'</b>';upv()}});
@@ -709,9 +711,9 @@ async function bSave(sid){const g=CT.qs.filter(x=>x.t=='mc');if(!g.length)return
 
 /* ===== Search: সিস্টেমে/টেস্টে আগে থেকে থাকা প্রশ্ন খোঁজা (ডাবল প্রশ্ন এড়াতে) ===== */
 let SRL=null;
-const sn=s=>bn2en(String(s||'').replace(/<\/?(?:b|i|u|sup|sub|f|r|r3)>/g,'').replace(/[|]/g,' ')).toLowerCase().replace(/\s+/g,' ').trim();
+const sn=s=>bn2en(String(s||'').replace(/<\/?(?:b|i|u|sup|sub|f|r|r3|rn|ov)>/g,'').replace(/[|]/g,' ')).toLowerCase().replace(/\s+/g,' ').trim();
 function pSearch(){
- inst('Search',ttl('Search')+`<p class="mu" style="margin-bottom:8px">প্রশ্নের অক্ষর, শব্দ বা পুরো প্রশ্ন লিখুন — সব টেস্ট ও প্রশ্নব্যাংকে মিলে যাওয়া প্রশ্ন নিচে আসবে।</p><div class="tbw" onmousedown="event.preventDefault()"><div class="tb">${TG.map(x=>`<button onclick="rtw('${x[0]}')">${x[1]}</button>`).join('')}</div><div class="tb m"><button title="ভগ্নাংশ" onclick="rtw('f')"><span class="mf"><span>a</span><span>b</span></span></button><button title="বর্গমূল" onclick="rtw('r')">√x</button><button title="ঘনমূল" onclick="rtw('r3')">∛x</button><i class="sp"></i>${[...'π∞±×÷≠≈≤≥°∑∫θαβΔ∠△∴∈∪∩⊂→∥⟂'].map(c=>`<button onclick="ins('${c}')">${c}</button>`).join('')}</div><div class="tbl" id="tbl">Applies to: <b>Search</b></div></div><textarea id="sq" class="rtf" data-lb="Search" rows="3" placeholder="Search question…" style="width:100%;margin-top:8px"></textarea><div id="pvw" class="pvw"></div><div id="sres" class="mu" style="margin-top:12px">প্রশ্ন লোড হচ্ছে…</div>`);
+ inst('Search',ttl('Search')+`<p class="mu" style="margin-bottom:8px">প্রশ্নের অক্ষর, শব্দ বা পুরো প্রশ্ন লিখুন — সব টেস্ট ও প্রশ্নব্যাংকে মিলে যাওয়া প্রশ্ন নিচে আসবে।</p><div class="tbw" onmousedown="event.preventDefault()"><div class="tb">${TG.map(x=>`<button onclick="rtw('${x[0]}')">${x[1]}</button>`).join('')}</div><div class="tb m"><button title="ভগ্নাংশ" onclick="rtw('f')"><span class="mf"><span>a</span><span>b</span></span></button><button title="বর্গমূল" onclick="rtw('r')">√x</button><button title="n-তম মূল (ঘনমূল, ৪র্থ মূল…)" onclick="rtw('rn')">ⁿ√x</button><button title="উপরে দাগ" onclick="rtw('ov')"><span style="border-top:1.5px solid currentColor;padding:0 3px">x</span></button><i class="sp"></i>${[...'π∞±×÷≠≈≤≥°∑∫θαβΔ∠△∴∈∪∩⊂→∥⟂λμσφωρΣΩ⇒⇔∀∃∅≡≅∼∝∂∇∘⊥⊆⊇∉′″‰'].map(c=>`<button onclick="ins('${c}')">${c}</button>`).join('')}</div><div class="tbl" id="tbl">Applies to: <b>Search</b></div></div><textarea id="sq" class="rtf" data-lb="Search" rows="3" placeholder="Search question…" style="width:100%;margin-top:8px"></textarea><div id="pvw" class="pvw"></div><div id="sres" class="mu" style="margin-top:12px">প্রশ্ন লোড হচ্ছে…</div>`);
  SRL=null;api('allQs',{}).then(r=>{if(!$('#sres'))return;SRL=(r.list||[]).map(x=>(x.k=sn(x.q.q),x));srRun()}).catch(()=>{if($('#sres'))$('#sres').innerHTML='<span class="er">প্রশ্ন লোড হয়নি — আবার চেষ্টা করুন</span>'})}
 function srRun(){const el=$('#sres'),qe=$('#sq');if(!el||!qe)return;if(!SRL)return;const q=sn(qe.value);
  if(!q){el.innerHTML='মোট '+SRL.length+' টি প্রশ্ন খোঁজার জন্য প্রস্তুত।';return}
