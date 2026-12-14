@@ -268,6 +268,7 @@ const IM=[['🏠','Institution','#/'],['👤','Profile','#/profile'],['🗂️',
 const inst=(title,body)=>{TB='';shell(title,IM,null,body)};
 function route(){icoApply();clearInterval(TM);D.body.classList.remove('inx');qnC();D.body.classList.remove('tk');D.body.dataset.th='';
  const p=(location.hash.slice(2)||'').split('/'),v=p[0];
+ if(v!=='search')SSEL.clear();if(v!=='students')SEL=new Set(); // পেজ ছাড়লে নির্বাচন মুছে যায়
  if(v==='take'&&p[2]!=='p')return take(p[1],false);
  if(v==='sp')return spPage(p[1],p[2]);
  if(v==='pp')return take(p[1],true,true);
