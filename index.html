@@ -273,7 +273,7 @@ const IM=[['🏠','Institution','#/'],['👤','Profile','#/profile'],['🗂️',
 const inst=(title,body)=>{TB='';shell(title,IM,null,body)};
 function route(){icoApply();clearInterval(TM);D.body.classList.remove('inx');qnC();D.body.classList.remove('tk');D.body.dataset.th='';
  const p=(location.hash.slice(2)||'').split('/'),v=p[0];
- if(v!=='search')SSEL.clear();if(v!=='students')SEL=new Set(); // পেজ ছাড়লে নির্বাচন মুছে যায়
+ if(v!=='search')SSEL.clear();if(v!=='students'){SEL=new Set();HSEL=new Set()} // পেজ ছাড়লে নির্বাচন মুছে যায়
  if(v==='take'&&p[2]!=='p')return take(p[1],false);
  if(v==='sp')return spPage(p[1],p[2]);
  if(v==='pp')return take(p[1],true,true);
@@ -350,19 +350,34 @@ let STAB='w';const SK={w:'items',u:'un',c:'rt'};const sl=st=>st[SK[STAB]]||[];
 /* [নতুন] একই হুবহু প্রশ্ন একাধিক টেস্টে থাকলে (সব/নির্দিষ্ট টেস্ট নির্বাচনে) এক সারিতে মোট গণনা */
 const mrg=L=>{const g={};L.forEach(x=>{const k=(x.q.t||'mc')+'|'+x.q.q;(g[k]=g[k]||[]).push(x)});return Object.values(g).map(a=>{a.sort((p,q)=>(q.date||0)-(p.date||0));const r={...a[0]};r.n=a.reduce((s,y)=>s+(y.n||1),0);r.ids=a.map(y=>y.id);r.tids=a.map(y=>y.tid);return r})};
 const stList=st=>{const L=sl(st);if(SF=='grp')return L;const M=mrg(L);return SF=='all'?M:M.filter(x=>x.tids.includes(SF))};
-function stTab(t,id){STAB=t;SEL=new Set();SF='grp';pStu0(id)}
+function stTab(t,id){STAB=t;SEL=new Set();HSEL=new Set();SF='grp';pStu0(id)}
 const stTabs=st=>`<div class="ac" style="margin:10px 0">${[['w','❌ ভুল প্রশ্ন',(st.items||[]).length],['u','⚪ উত্তর দেয়নি',(st.un||[]).length],['c','✅ সঠিক উত্তর',(st.rt||[]).length],['h','📚 প্রশ্ন-ইতিহাস',null]].map(([k,n,c])=>`<button class="${STAB==k?'bt':'ob'}" onclick="stTab('${k}','${st.id}')">${n}${c==null?'':' ('+c+')'}</button>`).join('')}</div>`;
 /* ===== [নতুন] প্রশ্ন-ইতিহাস: প্রতিটি প্রশ্নের ব্লকে ভুল / উত্তর দেয়নি / সঠিক — মোট কতবার (সব টেস্ট মিলিয়ে) ===== */
-let HSORT='w',HF='all',HN=40;
+let HSORT='w',HF='all',HN=40,HSEL=new Set(),HSID='',HL=[];
 function hiData(st){const M={};[['w',st.items],['u',st.un],['c',st.rt]].forEach(([k,L])=>(L||[]).forEach(x=>{const key=(x.q.t||'mc')+'|'+x.q.q,m=M[key]=M[key]||{q:x.q,w:0,u:0,c:0,tids:new Set(),tn:{},date:0};m[k]+=(x.n||1);m.tids.add(x.tid);m.tn[x.tid]=x.tn;if((x.date||0)>=m.date){m.date=x.date||0;m.q=x.q}}));return Object.values(M)}
 function pStuH(st){const D0=hiData(st),tn={};D0.forEach(m=>Object.keys(m.tn).forEach(t=>tn[t]=m.tn[t]));if(HF!='all'&&!tn[HF])HF='all';
  let L=D0.filter(m=>HF=='all'||m.tids.has(HF));const K={w:['w','u','c'],u:['u','w','c'],c:['c','w','u']}[HSORT];
  L.sort((a,b)=>{for(const k of K){if(b[k]!==a[k])return b[k]-a[k]}return b.date-a.date});
  const sel=`<select style="margin:8px 0" onchange="HF=this.value;HN=40;pStu('${st.id}')"><option value="all" ${HF=='all'?'selected':''}>সব টেস্ট মিলিয়ে</option>${Object.keys(tn).map(k=>`<option value="${k}" ${HF==k?'selected':''}>শুধু: ${E(tn[k])}</option>`).join('')}</select>`;
  const srt=`<select style="margin:8px 0" onchange="HSORT=this.value;HN=40;pStu('${st.id}')"><option value="w" ${HSORT=='w'?'selected':''}>ক্রম: ভুল বেশি → কম</option><option value="u" ${HSORT=='u'?'selected':''}>ক্রম: উত্তর দেয়নি বেশি → কম</option><option value="c" ${HSORT=='c'?'selected':''}>ক্রম: সঠিক বেশি → কম</option></select>`;
+ if(HSID!=st.id){HSEL=new Set();HSID=st.id}HL=L;
+ const hk=m=>(m.q.t||'mc')+'|'+m.q.q;
  const blk=(m,k)=>{const q=m.q,b=q.t=='mc'?(q.o||[]).map((o,j)=>`<div class="op ${(q.a||[]).includes(j)?'ok':''}" style="pointer-events:none"><span>${j+1}</span><div class="ot">${RT(o)}</div></div>`).join(''):`<p class="ok">Correct: ${E((q.a||[]).join(' / '))}</p>`;
-  return `<div class="qc"><div class="qt">${k+1}. ${RT(q.q)}</div>${q.img?`<img src="${E(q.img)}">`:''}${b}${q.e?`<div class="ex">💡 ${RT(q.e)}</div>`:''}<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><b style="color:#dc2626">❌ ভুল ${m.w} বার</b><b style="color:#64748b">⚪ উত্তর দেয়নি ${m.u} বার</b><b style="color:#059669">✅ সঠিক ${m.c} বার</b></div><small class="mu">মোট ${m.w+m.u+m.c} বার · ${[...m.tids].map(t=>E(m.tn[t])).join(', ')}</small></div>`};
- inst('Student',ttl(E(st.name))+`<p class="mu">${E(st.info||'')} · ভুল: ${(st.items||[]).length} · উত্তর দেয়নি: ${(st.un||[]).length} · সঠিক: ${(st.rt||[]).length}</p><div class="ac"><a class="ob" href="#/students">← সব শিক্ষার্থী</a></div>`+HI(st)+stTabs(st)+`<div class="qc"><b>📚 প্রশ্ন-ইতিহাস (${L.length} টি প্রশ্ন)</b><br>${sel}<br>${srt}</div>`+(L.slice(0,HN).map(blk).join('')||'<p class="mu" style="text-align:center">কোনো প্রশ্ন নেই।</p>')+(L.length>HN?`<button class="bt" onclick="HN+=40;pStu0('${st.id}')">আরও দেখান (${L.length-HN})</button>`:''))}
+  return `<div class="qc"><label style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><input type="checkbox" data-hi="${k}" ${HSEL.has(hk(m))?'checked':''} onchange="hiSel(${k},this.checked)"> <small class="mu">নির্বাচন</small></label><div class="qt">${k+1}. ${RT(q.q)}</div>${q.img?`<img src="${E(q.img)}">`:''}${b}${q.e?`<div class="ex">💡 ${RT(q.e)}</div>`:''}<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><b style="color:#dc2626">❌ ভুল ${m.w} বার</b><b style="color:#64748b">⚪ উত্তর দেয়নি ${m.u} বার</b><b style="color:#059669">✅ সঠিক ${m.c} বার</b></div><small class="mu">মোট ${m.w+m.u+m.c} বার · ${[...m.tids].map(t=>E(m.tn[t])).join(', ')}</small></div>`};
+ inst('Student',ttl(E(st.name))+`<p class="mu">${E(st.info||'')} · ভুল: ${(st.items||[]).length} · উত্তর দেয়নি: ${(st.un||[]).length} · সঠিক: ${(st.rt||[]).length}</p><div class="ac"><a class="ob" href="#/students">← সব শিক্ষার্থী</a></div>`+HI(st)+stTabs(st)+`<div class="qc"><b>📚 প্রশ্ন-ইতিহাস (${L.length} টি প্রশ্ন)</b><br>${sel}<br>${srt}</div><div class="qc"><div class="ac"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="hiall" ${L.length&&L.every(m=>HSEL.has(hk(m)))?'checked':''} onchange="hiAll(this.checked)"> সব নির্বাচন (${L.length})</label><span class="mu">নির্বাচিত: <b id="hin">${HSEL.size}</b></span></div><button class="ob" onclick="hiToTest()">➕ বিদ্যমান টেস্টে যোগ করুন</button><button class="ob" onclick="hiNew()">🆕 নতুন টেস্টে যোগ করুন</button></div>`+(L.slice(0,HN).map(blk).join('')||'<p class="mu" style="text-align:center">কোনো প্রশ্ন নেই।</p>')+(L.length>HN?`<button class="bt" onclick="HN+=40;pStu0('${st.id}')">আরও দেখান (${L.length-HN})</button>`:''))}
+function hiKey(m){return (m.q.t||'mc')+'|'+m.q.q}
+function hiCnt(){const e=$('#hin');if(e)e.textContent=HSEL.size;const a=$('#hiall');if(a)a.checked=!!HL.length&&HL.every(m=>HSEL.has(hiKey(m)))}
+function hiSel(k,on){const m=HL[k];if(!m)return;on?HSEL.add(hiKey(m)):HSEL.delete(hiKey(m));hiCnt()}
+function hiAll(on){HL.forEach(m=>on?HSEL.add(hiKey(m)):HSEL.delete(hiKey(m)));D.querySelectorAll('input[data-hi]').forEach(c=>c.checked=!!on);hiCnt()}
+function hiPick(){return HL.filter(m=>HSEL.has(hiKey(m))).map(m=>({t:m.q.t||'mc',q:m.q.q,o:(m.q.o||[]).slice(),a:(m.q.a||[]).slice(),e:m.q.e||'',img:m.q.img||'',sid:''}))}
+function hiToTest(){const l=hiPick();if(!l.length)return toast('আগে প্রশ্ন নির্বাচন করুন');
+ sheet(l.length+' টি প্রশ্ন — কোন টেস্টে যোগ করবেন?',DB.tests.map(t=>[E(t.name)+` (${cnt(t)})`,async()=>{try{await ensureQs(t)}catch(e){return}
+  const have=new Set((t.qs||[]).map(x=>x.q)),add=l.filter(x=>!have.has(x.q));if(!add.length)return toast('নির্বাচিত সব প্রশ্ন এই টেস্টে আগে থেকেই আছে');
+  if(add.length>room(t))return toast(`এই টেস্টে আর ${room(t)} টি প্রশ্ন যোগ করা যাবে`);
+  add.forEach(x=>t.qs.push({...x}));norm(t);sv();cl();HSEL=new Set();toast(add.length+' টি প্রশ্ন যোগ হয়েছে ✔'+(add.length<l.length?` (${l.length-add.length} টি আগে থেকেই ছিল)`:''));go('#/t/'+t.id+'/view')}]))}
+function hiNew(){const l=hiPick();if(!l.length)return toast('আগে প্রশ্ন নির্বাচন করুন');
+ const n=(prompt('নতুন টেস্টের নাম','নতুন টেস্ট')||'').trim();if(!n)return;if(l.length>LIM)return toast(`একটি টেস্টে সর্বোচ্চ ${LIM} টি প্রশ্ন; কম প্রশ্ন নির্বাচন করুন`);
+ const t=mk(n,Math.floor(1e5+Math.random()*9e5)+'',DB.cats[1]||DB.cats[0],l.map(x=>({...x})));norm(t);DB.tests.push(t);sv();HSEL=new Set();toast('নতুন টেস্ট তৈরি হয়েছে ✔');go('#/t/'+t.id+'/view')}
 function pStu0(id){const st=id&&STUC.find(x=>x.id==id);if(st&&STAB=='h')return pStuH(st);
  if(!st)return inst('Students',ttl('Students')+(STUC.length?STUC.slice().sort((a,b)=>b.items.length-a.items.length).map(s=>`<div class="li"><a href="#/students/${s.id}" style="flex:1;color:inherit;text-decoration:none"><b>${E(s.name)}</b><br><small class="mu">${E(s.info||'')} · পরীক্ষা: ${(s.hist||[]).length} · ভুল প্রশ্ন: ${s.items.length}</small></a></div>`).join(''):'<p class="mu" style="text-align:center">এখনো কোনো শিক্ষার্থী পরীক্ষা দেয়নি।</p>'));
  const L=sl(st);const tn={};L.forEach(x=>tn[x.tid]=x.tn);if(SF!='grp'&&SF!='all'&&!tn[SF])SF='grp';
