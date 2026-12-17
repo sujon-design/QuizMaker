@@ -301,7 +301,7 @@ function home(){
  const l=DB.tests.filter(t=>DB.cf==='All'||t.cat===DB.cf);
  inst('Institution Panel',`<div class="ac"><a class="bt" href="#/create">Create Test</a></div>
  <select style="margin-bottom:22px" onchange="DB.cf=this.value;sv();home()"><option ${DB.cf==='All'?'selected':''}>All</option>${DB.cats.map(c=>`<option ${c===DB.cf?'selected':''}>${E(c)}</option>`).join('')}</select>
- ${l.map((t,i)=>`<div class="tc"><b>${i+1}</b><a href="#/t/${t.id}">${E(t.name)}${t.status=='published'?'':t.status=='done'?' ✓':' 🔒'}</a><button onclick="tmenu('${t.id}')">⋮</button></div>`).join('')||'<p class="mu" style="text-align:center">No tests here. Tap “Create Test”.</p>'}`)}
+ ${l.map((t,i)=>`<div class="tc"><b>${i+1}</b><a href="#/t/${t.id}">${E(t.name)}${t.status=='published'?' 🟢':t.status=='practice'?' 📖':t.status=='done'?' ✓':' 🔒'}</a><button onclick="tmenu('${t.id}')">⋮</button></div>`).join('')||'<p class="mu" style="text-align:center">No tests here. Tap “Create Test”.</p>'}`)}
 function tmenu(id){const t=tst(id),lk=location.href.split('#')[0]+'#/take/'+id;
  sheet(E(t.name),[['⚙️ Open Admin Panel',()=>go('#/t/'+id)],['▶ Take Test (Exam)',()=>go('#/take/'+id)],['✏️ Preview (Practice)',()=>go('#/take/'+id+'/p')],['🔗 Copy Test Link',()=>cp(lnk(id))],
  ['🗂️ Move to Category',()=>sheet('Move to',DB.cats.map(c=>[E(c),()=>{t.cat=c;sv();home()}]))],
