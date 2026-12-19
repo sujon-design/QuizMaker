@@ -78,6 +78,13 @@ label.f{display:block;margin:14px 0 4px;font-size:1.05rem;font-weight:500}
 .mf>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}.mf>span:last-child{padding:0 4px}
 .mr{display:inline-flex;align-items:stretch;white-space:nowrap;margin:0 .06em 0 .12em}.mf .mr{margin-top:.28em;margin-bottom:.2em}.mf>span:first-child{align-self:end}.mf>span:last-child{align-self:start}.mr>.rs{position:absolute;width:0;height:0;overflow:hidden;font-size:0}.mr{position:relative}.mr::before{content:"";order:1;flex:none;width:.75em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20' preserveAspectRatio='none'%3E%3Cpath d='M0 11.8L1.7 10.5L3.9 15.6L8.2 0H10V1.5H9.2L4.6 19.8H3.5L1.3 13.7L0.5 14.3Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20' preserveAspectRatio='none'%3E%3Cpath d='M0 11.8L1.7 10.5L3.9 15.6L8.2 0H10V1.5H9.2L4.6 19.8H3.5L1.3 13.7L0.5 14.3Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}.mr>span{order:2;align-self:baseline;border-top:1.5px solid currentColor;padding:.12em 2px 0;line-height:1.2}.mr>sup{order:0;align-self:flex-start;font-size:.6em;line-height:1;margin-right:-.3em}
 .tb .mf{font-size:.7rem;margin:0}
+.ordq{display:flex;align-items:center;gap:10px;background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:10px 10px 10px 8px;margin-bottom:9px;box-shadow:0 1px 4px rgba(0,0,0,.06);transition:.3s}
+.ordq.ordf,.ords.ordf{background:#d1fae5;border-color:#059669;box-shadow:0 0 0 2px rgba(5,150,105,.3)}
+.ordn{flex:none;width:40px;height:40px;border-radius:12px;border:0;background:linear-gradient(135deg,#10b981,#047857);color:#fff;font-weight:700;font-size:1rem;box-shadow:0 2px 6px rgba(5,150,105,.35)}
+.ordt{flex:1;min-width:0;font-size:.92rem;max-height:2.9em;overflow:hidden;line-height:1.45}
+.ordc{display:flex;flex-direction:column;gap:6px;flex:none}.ords .ordc,.ordq .ordc{flex-direction:row}
+.ordb{width:40px;height:36px;border-radius:10px;border:1px solid var(--bd);background:#f0fdf4;color:#047857;font-size:1rem;font-weight:700}.ordb:disabled{opacity:.3}
+.ords{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 9px;padding:10px 12px;border-radius:12px;background:#ecfdf5;border:1px dashed #059669;font-weight:700;color:#047857;transition:.3s}
 .orow{display:flex;gap:10px;align-items:center;margin-bottom:10px}
 .qr{display:flex;background:var(--cd);border:1px solid var(--bd);margin-bottom:12px;border-radius:14px;overflow:hidden;box-shadow:var(--sh)}.qr>div:first-child{flex:1;padding:14px}
 .qr p{margin:6px 0}.ra{font-weight:600}.qa{display:flex;flex-direction:column;width:56px;border-left:1px solid var(--bd);background:rgba(109,40,217,.04)}.qa button{flex:1;border:0;background:none;font-size:1.3rem;cursor:pointer;transition:.15s}.qa button:hover{background:rgba(5,150,105,.10)}
@@ -445,7 +452,7 @@ function rs(){const f=D.createElement('input');f.type='file';f.accept='.json';f.
 
 /* ===== test admin ===== */
 async function adm(t,sec,arg){CT=t;TB='#/t/'+t.id;const b=TB,M=[['🏠','Dashboard',b],['➕','Add Question',b+'/add'],['👁️','View Questions',b+'/view'],['⚙️','Settings',b+'/set'],['📊','View Results',b+'/res'],['↩️','Back Account','#/']];
- const h0=location.hash,x=await ({dash:pDash,add:pAdd,view:pView,set:pSet,res:pRes,imp:pImp}[sec]||pDash)(t,arg);if(location.hash!==h0)return;shell('MCQ Quiz Maker',M,t,x[0]);if(x[1])x[1]()}
+ const h0=location.hash,x=await ({dash:pDash,add:pAdd,view:pView,set:pSet,res:pRes,imp:pImp,ord:pOrd}[sec]||pDash)(t,arg);if(location.hash!==h0)return;shell('MCQ Quiz Maker',M,t,x[0]);if(x[1])x[1]()}
 function pDash(t){setTimeout(()=>tlf(t.id),0);const lk=location.href.split('#')[0]+'#/take/'+t.id,nq=t.qs.filter(q=>q.t!='sec').length;
  return [ttl('Dashboard')+`<p>This is the admin panel of this test</p><p><b>Test Name :</b> ${E(t.name)}</p><p><b>Test Password :</b> ${E(t.pw)}</p>
  <div class="st"><div><b>${nq}</b>Questions</div><div><b>${t.status=='published'?'🟢':t.status=='done'?'✅':'🔴'}</b>${t.status}</div></div>
@@ -554,8 +561,24 @@ function pView(t){let n=0;const nq=t.qs.filter(q=>q.t!='sec').length;
  const list=t.qs.map((q,i)=>{if(q.t=='sec')return `<div class="sc"><span>📂 ${E(q.q)}</span><span><button class="ob" onclick="eq(${i})">✏️</button><button class="ob r" onclick="dq(${i})">🗑️</button></span></div>`;n++;
   return `<div class="qr"><div><b>Q${n}.</b> ${RT(q.q)}${q.img?`<img src="${E(q.img)}">`:''}${q.t=='mc'?q.o.map((o,j)=>`<p>${j+1}. ${RT(o)}</p>`).join(''):''}<p class="ra">Right Answer : ${q.t=='mc'?q.a.map(x=>x+1).join(', '):E(q.a.join(' / '))}</p>${q.e&&String(q.e).trim()?`<div class="ex">💡 ${RT(q.e)}</div>`:''}</div><div class="qa"><button onclick="eq(${i})">✏️</button><button onclick="dq(${i})">🗑️</button></div></div>`}).join('');
  return [ttl('View Questions')+`<table class="kv"><tr><td>Test Name :</td><td>${E(t.name)}</td></tr><tr><td>Total Questions</td><td>${nq} / ${LIM}</td></tr></table>
- <div class="ac"><button class="ob" onclick="print()">Export PDF</button><button class="ob" onclick="ecsv()">Export CSV</button><button class="ob" onclick="toBank()">🗃️ Save to Question Bank</button><br><button class="ob r" style="margin-top:12px" onclick="daq()">Delete All Questions</button></div>${list||'<p class="mu" style="text-align:center">No questions yet.</p>'}`]}
+ <div class="ac"><button class="ob" onclick="print()">Export PDF</button><button class="ob" onclick="ecsv()">Export CSV</button><button class="ob" onclick="toBank()">🗃️ Save to Question Bank</button><br><button class="ob g" style="margin-top:12px" onclick="go(TB+'/ord')">↕️ প্রশ্নের ক্রম পরিবর্তন</button><br><button class="ob r" style="margin-top:12px" onclick="daq()">Delete All Questions</button></div>${list||'<p class="mu" style="text-align:center">No questions yet.</p>'}`]}
 const eq=i=>go(TB+'/add/'+i);
+/* ===== প্রশ্নের ক্রম পরিবর্তন ===== */
+const ordBlocks=t=>{const B=[{sec:null,qs:t.qs.filter(x=>x.t!='sec'&&!x.sid)}];t.qs.filter(x=>x.t=='sec').forEach(sc=>B.push({sec:sc,qs:t.qs.filter(x=>x.t!='sec'&&x.sid==sc.id)}));return B};
+function ordHTML(){const B=ordBlocks(CT);let n=0;const sc=B.filter(b=>b.sec).length;
+ const btn=(on,fn,l)=>`<button class="ordb" ${on?`onclick="${fn}"`:'disabled'}>${l}</button>`;
+ return B.map((b,bi)=>{let h='';if(b.sec){const si=bi-1;h+=`<div class="ords"><span>📂 ${E(b.sec.q)}</span><span class="ordc">${btn(si>0,`ordSec(${si},-1)`,'▲')}${btn(si<sc-1,`ordSec(${si},1)`,'▼')}</span></div>`}
+  h+=b.qs.map((q,k)=>{n++;const id=CT.qs.indexOf(q);return `<div class="ordq" id="oq${id}"><button class="ordn" title="নির্দিষ্ট নম্বরে নিন" onclick="ordTo(${id})">${n}</button><div class="ordt">${RT(q.q)}${q.img?' 🖼️':''}</div><span class="ordc">${btn(k>0,`ordMv(${id},-1)`,'▲')}${btn(k<b.qs.length-1,`ordMv(${id},1)`,'▼')}</span></div>`}).join('');
+  if(b.sec&&!b.qs.length)h+='<p class="mu" style="text-align:center;margin:6px 0 14px">এই সেকশনে কোনো প্রশ্ন নেই</p>';return h}).join('')}
+function pOrd(t){const nq=t.qs.filter(q=>q.t!='sec').length;
+ return [ttl('ক্রম পরিবর্তন')+`<div class="ac" style="margin-bottom:10px"><button class="ob" onclick="go(TB+'/view')">← View Questions</button></div><p class="mu" style="text-align:center;margin:0 0 12px">▲ ▼ দিয়ে এক ধাপ ওপরে-নিচে নিন, অথবা নম্বরে চাপ দিয়ে সরাসরি নির্দিষ্ট নম্বরে পাঠান। প্রতিটি পরিবর্তন নিজে থেকেই সংরক্ষণ হয়।</p>${nq?`<div id="ordl">${ordHTML()}</div>`:'<p class="mu" style="text-align:center">কোনো প্রশ্ন নেই।</p>'}`]}
+function ordR(fid){const e=$('#ordl');if(!e)return;e.innerHTML=ordHTML();const f=fid!=null?$('#oq'+fid):null;if(f){f.classList.add('ordf');f.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>f.classList.remove('ordf'),900)}}
+function ordPlace(x,to){const g=CT.qs.filter(y=>y.t!='sec'&&y.sid==x.sid),from=g.indexOf(x);to=Math.max(0,Math.min(g.length-1,to));if(from<0||to==from)return false;
+ const pos=g.map(y=>CT.qs.indexOf(y));g.splice(from,1);g.splice(to,0,x);pos.forEach((p,i)=>{CT.qs[p]=g[i]});norm(CT);sv();return true}
+function ordMv(id,d){const x=CT.qs[id];if(!x)return;const g=CT.qs.filter(y=>y.t!='sec'&&y.sid==x.sid);if(ordPlace(x,g.indexOf(x)+d))ordR(CT.qs.indexOf(x))}
+function ordTo(id){const x=CT.qs[id];if(!x)return;const g=CT.qs.filter(y=>y.t!='sec'&&y.sid==x.sid),base=CT.qs.filter(y=>y.t!='sec').indexOf(g[0]);
+ const v=prompt(`কত নম্বরে নেবেন? (${base+1} – ${base+g.length})`,base+g.indexOf(x)+1);if(v===null)return;const n=parseInt(bn2en(v),10);if(!n||n<base+1||n>base+g.length)return toast(`${base+1} থেকে ${base+g.length} এর মধ্যে লিখুন`);if(ordPlace(x,n-1-base))ordR(CT.qs.indexOf(x))}
+function ordSec(si,d){const B=ordBlocks(CT),j=si+d;if(j<0||j>=B.length-1)return;const S=B.slice(1);[S[si],S[j]]=[S[j],S[si]];const mvd=S[j].sec;CT.qs.splice(0,CT.qs.length,...B[0].qs,...S.flatMap(b=>[b.sec,...b.qs]));norm(CT);sv();ordR(null);const e=[...D.querySelectorAll('.ords')][j];if(e){e.classList.add('ordf');e.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>e.classList.remove('ordf'),900)}}
 function dq(i){const x=CT.qs[i],sc=x.t=='sec';if(confirm(sc?'এই সেকশন ও এর সব প্রশ্ন মুছবেন?':'Delete this item?')){if(sc)CT.qs=CT.qs.filter(y=>y!==x&&y.sid!=x.id);else CT.qs.splice(i,1);sv();adm(CT,'view')}}
 function daq(){if(confirm('Delete ALL questions?')){CT.qs=[];sv();adm(CT,'view')}}
 function ecsv(){csv(CT.name,[['Question','Opt1','Opt2','Opt3','Opt4','Opt5','Answer','Explanation'],...CT.qs.filter(q=>q.t!='sec').map(q=>[q.q,...[0,1,2,3,4].map(j=>(q.o||[])[j]||''),q.t=='mc'?q.a.map(x=>x+1).join(','):q.a.join('|'),q.e||''])])}
