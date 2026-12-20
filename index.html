@@ -59,6 +59,10 @@ label.f{display:block;margin:14px 0 4px;font-size:1.05rem;font-weight:500}
 .imc img{display:block;max-width:100%;max-height:200px;border-radius:11px;margin:0}.imc.sm{margin:-2px 0 12px auto}.imc.sm img{max-height:90px}
 .imx{position:absolute;top:-11px;right:-11px;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:linear-gradient(180deg,#fb7185,#e11d48);color:#fff;font-size:1rem;font-weight:700;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(225,29,72,.45);cursor:pointer}.imx:active{transform:scale(.92)}.qc>.ac:has(.pka){display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px}
 .bg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 22px}.bg .ob{margin:0;display:flex;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:50px;padding:10px 12px;border-radius:16px;font-size:.93rem;line-height:1.25}.bg .bt{margin:0;display:flex;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:50px;padding:10px 12px;border-radius:16px;font-size:.93rem;line-height:1.25}.bg .w{grid-column:1/-1}
+.sofl{display:flex;gap:10px;align-items:stretch;margin-bottom:8px}.sofl select{flex:1;min-width:0;margin:0}
+.sob{flex:none;border:0;border-radius:14px;padding:0 18px;font:600 .95rem 'Noto Serif Bengali','Hind Siliguri',sans-serif;color:var(--t2,#047857);background:linear-gradient(180deg,#fff,#e6f6ee);box-shadow:0 3px 0 #b9e0cd,0 6px 14px rgba(5,150,105,.18);border:1px solid #bfe3d0;cursor:pointer}.sob.on{background:linear-gradient(135deg,#10b981,#047857);color:#fff;border-color:#047857;box-shadow:0 3px 0 #046a4a,0 6px 14px rgba(5,150,105,.35)}.sob:active{transform:translateY(2px)}
+.sob2{font-size:.82rem;color:var(--mu);margin:0 2px 18px;text-align:center}
+.sor{display:flex;align-items:center;gap:8px;background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:9px 10px;margin-bottom:9px;box-shadow:0 1px 4px rgba(0,0,0,.06)}.son{flex:none;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#10b981,#047857);color:#fff;font-weight:700;display:grid;place-items:center}.sol{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}.sol small{color:var(--mu);font-size:.78rem}.sor .ordb{width:36px}
 .qc.una{background:rgba(245,158,11,.13);border:1.5px solid #f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.16)}.unb{display:inline-block;background:linear-gradient(180deg,#fbbf24,#d97706);color:#fff;font-weight:700;border-radius:999px;padding:3px 14px;font-size:.82rem;margin-bottom:8px;box-shadow:0 2px 6px rgba(217,119,6,.35)}.bg .ob.g{font-weight:700}.fm{display:grid;gap:14px;max-width:420px;margin:20px auto;text-align:center}
 .mu{color:var(--mu)}.er{color:var(--er);text-align:center;font-weight:500;margin:14px 0}.ok{color:var(--ok)}
 .tc{display:flex;margin:0 0 16px;border-radius:18px;overflow:hidden;background:linear-gradient(120deg,var(--c1),var(--c2) 75%);box-shadow:0 10px 24px rgba(109,40,217,.30);min-height:84px;color:#fff;transition:.2s}
@@ -316,10 +320,22 @@ const HIO={};function hiTg(id){HIO[id]=!HIO[id];const b=$('#hib'),a=$('#hia');if
 addEventListener('hashchange',route);
 
 /* ===== institution pages ===== */
+/* ===== Test Status অনুযায়ী সাজানো ===== */
+const SOL={published:['🟢','Published','শিক্ষার্থীরা পরীক্ষা দিচ্ছে'],practice:['📖','Preview (Practice)','অনুশীলনের জন্য খোলা'],done:['✓','Done','পরীক্ষা শেষ'],closed:['🔒','Closed','বন্ধ আছে']};
+const tsk=t=>t.status=='published'?'published':t.status=='practice'?'practice':t.status=='done'?'done':'closed';
+let SO=null,SOW=[];try{const v=JSON.parse(localStorage.getItem('qm_so')||'null');if(Array.isArray(v)&&v.length==4&&v.every(x=>SOL[x]))SO=v}catch(e){}
+const soSave=()=>{try{SO?localStorage.setItem('qm_so',JSON.stringify(SO)):localStorage.removeItem('qm_so')}catch(e){}};
+function soRows(){return SOW.map((k,i)=>`<div class="sor"><span class="son">${i+1}</span><span class="sol"><b>${SOL[k][0]} ${SOL[k][1]}</b><small>${SOL[k][2]}</small></span><button class="ordb" ${i?`onclick="soMv(${i},'t')"`:'disabled'} title="সবার ওপরে">⤒</button><button class="ordb" ${i?`onclick="soMv(${i},-1)"`:'disabled'}>▲</button><button class="ordb" ${i<3?`onclick="soMv(${i},1)"`:'disabled'}>▼</button></div>`).join('')}
+function soMv(i,d){const k=SOW.splice(i,1)[0];if(d=='t')SOW.unshift(k);else SOW.splice(i+d,0,k);const e=$('#sorows');if(e)e.innerHTML=soRows()}
+function soOpen(){SOW=SO?[...SO]:['published','practice','done','closed'];
+ sheet('↕️ Test Status অনুযায়ী সাজান',`<p class="mu" style="text-align:center;margin:0 0 12px">যে স্ট্যাটাস ওপরে রাখতে চান তাকে ওপরে আনুন। ১ নম্বরের টেস্টগুলো সবার ওপরে, তারপর ২, ৩, ৪ ক্রমে সাজানো হবে।</p><div id="sorows">${soRows()}</div><div class="bg" style="margin:14px 0 8px"><button class="ob g" onclick="soApply()">✔ সাজান</button><button class="ob" onclick="soReset()">↺ আগের মতো</button></div>`)}
+function soApply(){SO=[...SOW];soSave();cl();home()}
+function soReset(){SO=null;soSave();cl();home()}
 function home(){
- const l=DB.tests.filter(t=>DB.cf==='All'||t.cat===DB.cf);
+ const l=DB.tests.filter(t=>DB.cf==='All'||t.cat===DB.cf);if(SO){const r=t=>SO.indexOf(tsk(t));l.sort((a,b)=>r(a)-r(b))}
  inst('Institution Panel',`<div class="ac"><a class="bt" href="#/create">Create Test</a></div>
- <select style="margin-bottom:22px" onchange="DB.cf=this.value;sv();home()"><option ${DB.cf==='All'?'selected':''}>All</option>${DB.cats.map(c=>`<option ${c===DB.cf?'selected':''}>${E(c)}</option>`).join('')}</select>
+ <div class="sofl"><select onchange="DB.cf=this.value;sv();home()"><option ${DB.cf==='All'?'selected':''}>All</option>${DB.cats.map(c=>`<option ${c===DB.cf?'selected':''}>${E(c)}</option>`).join('')}</select><button class="sob${SO?' on':''}" onclick="soOpen()">↕️ সাজান</button></div>
+ ${SO?`<div class="sob2">সাজানো ক্রম: ${SO.map(k=>SOL[k][0]+' '+SOL[k][1].replace(' (Practice)','')).join(' › ')}</div>`:'<div style="height:22px"></div>'}
  ${l.map((t,i)=>`<div class="tc"><b>${i+1}</b><a href="#/t/${t.id}">${E(t.name)}${t.status=='published'?' 🟢':t.status=='practice'?' 📖':t.status=='done'?' ✓':' 🔒'}</a><button onclick="tmenu('${t.id}')">⋮</button></div>`).join('')||'<p class="mu" style="text-align:center">No tests here. Tap “Create Test”.</p>'}`)}
 function tmenu(id){const t=tst(id),lk=location.href.split('#')[0]+'#/take/'+id;
  sheet(E(t.name),[['⚙️ Open Admin Panel',()=>go('#/t/'+id)],['▶ Take Test (Exam)',()=>go('#/take/'+id)],['✏️ Preview (Practice)',()=>go('#/take/'+id+'/p')],['🔗 Copy Test Link',()=>cp(lnk(id))],
