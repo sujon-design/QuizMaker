@@ -20,6 +20,11 @@
 :root{--n:#064e3b;--t1:#10b981;--t2:#047857;--bg:#eef7f2;--cd:#fff;--tx:#17302a;--mu:#5b7068;--c1:#5b21b6;--c2:#a855f7;--ok:#16a34a;--er:#dc2626;--bd:#cfe3d8;--sh:0 4px 18px rgba(10,60,40,.09);--sh2:0 10px 28px rgba(4,120,87,.22)}
 [data-th=dark]{--bg:#09140f;--cd:#112219;--tx:#e6f5ec;--mu:#9bbdaa;--bd:#244535;--sh:0 4px 18px rgba(0,0,0,.4)}
 [data-th=rose]{--bg:#fff3f6;--t1:#f43f5e;--t2:#fb923c;--bd:#f6d3dc;--c1:#f43f5e;--c2:#fb923c}
+[data-th=ocean]{--bg:#f3f8fd;--t1:#6bb4ea;--t2:#4a8fd0;--bd:#dbe7f3;--c1:#4a8fd0;--c2:#6bb4ea;--tx:#1f3550;--mu:#68809b;--sh:0 4px 16px rgba(60,110,170,.09)}
+[data-th=royal]{--bg:#f8f6fd;--t1:#b3a2e6;--t2:#8d7ad0;--bd:#e5dff4;--c1:#8d7ad0;--c2:#b3a2e6;--tx:#32294d;--mu:#7a7094;--sh:0 4px 16px rgba(100,80,160,.09)}
+[data-th=sunset]{--bg:#fffaf4;--t1:#f5b472;--t2:#ec905a;--bd:#f3e3d0;--c1:#ec905a;--c2:#f5b472;--tx:#41301f;--mu:#8f7a63;--sh:0 4px 16px rgba(190,120,50,.09)}
+[data-th=ocean] .op>span:first-child,[data-th=royal] .op>span:first-child,[data-th=sunset] .op>span:first-child,[data-th=midnight] .op>span:first-child{background:color-mix(in srgb,var(--t1) 14%,transparent)}
+[data-th=midnight]{--bg:#10141f;--cd:#181e2d;--tx:#e6e9f2;--mu:#98a2b8;--bd:#2b3449;--t1:#6f8fe0;--t2:#5470c2;--c1:#6f8fe0;--c2:#8fa8ec;--sh:0 4px 16px rgba(0,0,0,.4)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-tap-highlight-color:transparent}
 body{font:16px/1.6 'Noto Serif Bengali','Hind Siliguri',system-ui,sans-serif;background:radial-gradient(1200px 500px at 100% -10%,rgba(109,40,217,.10),transparent 60%),radial-gradient(900px 500px at -10% 0,rgba(16,185,129,.10),transparent 60%),var(--bg);background-attachment:fixed;color:var(--tx);min-height:100vh}
@@ -132,7 +137,7 @@ pre{background:var(--cd);padding:10px;border-radius:10px;border:1px solid var(--
 .lgc .bt:hover:after{left:130%}.lgc .bt:disabled{opacity:.7;cursor:wait;transform:none}
 .lgc .er{margin:12px 0 0;min-height:1.4em;font-size:.95rem}
 /* ===== Button style v2 (shape + 3D tactile look, colors unchanged in logic) ===== */
-:root{--btc:#047857}[data-th=dark]{--btc:#6ee7b7}[data-th=rose]{--btc:#e11d48}
+:root{--btc:#047857}[data-th=dark]{--btc:#6ee7b7}[data-th=rose]{--btc:#e11d48}[data-th=ocean]{--btc:#2f6fb0}[data-th=royal]{--btc:#6b5bb5}[data-th=sunset]{--btc:#c4672f}[data-th=midnight]{--btc:#a5b9f2}
 .bt{border-radius:999px;padding:13px 32px;font-weight:700;letter-spacing:.3px;text-shadow:0 1px 1px rgba(0,0,0,.22);background:linear-gradient(180deg,#2fbf86 0%,#059669 52%,#047857 100%);box-shadow:0 4px 0 #065f46,0 12px 24px rgba(5,150,105,.38),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .12s,box-shadow .12s,filter .2s}
 .bt:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 6px 0 #065f46,0 18px 30px rgba(5,150,105,.42),inset 0 1px 0 rgba(255,255,255,.4)}
 .bt:active{transform:translateY(3px);filter:none;box-shadow:0 1px 0 #065f46,0 4px 10px rgba(5,150,105,.3),inset 0 1px 0 rgba(255,255,255,.3)}
@@ -246,7 +251,7 @@ const RT=s=>{let h=E(s).replace(/&lt;im&gt;([\s\S]*?)&lt;\/im&gt;/g,(m,u)=>IMOK.
  .replace(/\n/g,'<br>')};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const bn2en=s=>String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
-const mk=(name,pw,cat,qs=[])=>({id:uid(),name,pw,cat,desc:'',time:10,mark:1,neg:0,showRes:1,tries:0,shuffle:0,display:'one',opt:'num',th:'',who:'any',info:0,status:'closed',qs,nq:0});
+const mk=(name,pw,cat,qs=[])=>({id:uid(),name,pw,cat,desc:'',time:10,mark:1,neg:0,showRes:1,tries:0,shuffle:0,display:'all',opt:'num',th:'',who:'any',info:0,status:'closed',qs,nq:0});
 const S=(q,o,a,e)=>({t:'mc',q,o,a:[a],e:e||''});
 const API='https://script.google.com/macros/s/AKfycbwEUndKwUS2Gb-BYYt-G2wD8ayYj85Nw5zAaGHALCr8BE_ReLuSwq8Yw8iThgDdBxPX/exec';
 let DB=null,BANK=[],TT=null,STUC=null,ST={m:''},SQ={},svT=0,busy=0,pend=0;
@@ -642,7 +647,7 @@ const SL=(l,id,opts,cur)=>`<label class="f">${l}</label><select id="${id}">${opt
 const YN=[[1,'Yes'],[0,'No']];
 function pSet(t){return [ttl('Settings')+F('Test Name','s_name',t.name)+`<label class="f">Test Description</label><textarea id="s_desc" rows="4">${E(t.desc)}</textarea>`+F('Admin Password','s_pw',t.pw)+F('Test Time (Minutes) — 0 = no timer','s_time',t.time,'number')+F('Mark for each correct answer','s_mark',t.mark,'number')+F('Negative Mark for each wrong answer','s_neg',t.neg,'number')
  +SL('Students can view their results after the test ?','s_sr',YN,t.showRes)+SL('ভুল প্রশ্নের গণনা (শিক্ষার্থীর উত্তরপত্রে)','s_wm',[['t','শুধু এই টেস্টে'],['a','সব টেস্ট মিলিয়ে']],t.wm||'t')+SL("'উত্তর দেয়নি' এমন প্রশ্নের গণনা (শিক্ষার্থীর উত্তরপত্রে)",'s_um',[['t','শুধু এই টেস্টে'],['a','সব টেস্ট মিলিয়ে']],t.um||'t')+SL('How many times can students take the test ?','s_tr',[[1,'One Time'],[2,'Two Times'],[3,'Three Times'],[5,'Five Times'],[0,'Unlimited']],t.tries)+SL('Shuffle Questions ?','s_sh',YN.slice().reverse(),t.shuffle)
- +SL('Display Questions','s_dp',[['one','One by one'],['all','All at once']],t.display)+SL('Question Options','s_op',[['num','Numeric'],['alpha','Alphabetic']],t.opt)+SL('Themes','s_th',[['','Default'],['dark','Dark'],['rose','Rose']],t.th)
+ +SL('Display Questions','s_dp',[['one','One by one'],['all','All at once']],t.display)+SL('Question Options','s_op',[['num','Numeric'],['alpha','Alphabetic']],t.opt)+SL('Themes','s_th',[['','Default'],['dark','Dark'],['rose','Rose'],['ocean','🌊 Ocean Blue'],['royal','💜 Soft Lavender'],['sunset','🍑 Warm Peach'],['midnight','🌙 Midnight Slate']],t.th)
  +SL('Who can take your test ?','s_wh',[['any','Anyone (Browser Tracking)'],['anon','Anonymous (no name)']],t.who)+SL('Do you need additional info field ?','s_in',YN.slice().reverse(),t.info)+SL('পরীক্ষাটি কিভাবে নিতে চান?','s_how',[['','Default (MCQ & Short Answer)'],['sa','Short Answer']],t.how||'')+SL('Test Status','s_st',[['published','Published'],['practice','Preview (Practice)'],['closed','Closed'],['done','Done']],t.status)
  +`<div class="ac" style="margin-top:22px"><button class="bt" onclick="saveS()">Save</button></div>`]}
 function saveS(){const t=CT,g=i=>$('#'+i).value;Object.assign(t,{name:g('s_name').trim()||t.name,desc:g('s_desc'),pw:g('s_pw'),time:+g('s_time')||0,mark:+g('s_mark')||0,neg:+g('s_neg')||0,showRes:+g('s_sr'),tries:+g('s_tr'),wm:g('s_wm'),um:g('s_um'),shuffle:+g('s_sh'),display:g('s_dp'),opt:g('s_op'),th:g('s_th'),who:g('s_wh'),info:+g('s_in'),status:g('s_st'),how:g('s_how')});sv();toast('Settings saved ✔')}
