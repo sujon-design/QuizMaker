@@ -240,7 +240,7 @@ pre{background:var(--cd);padding:10px;border-radius:10px;border:1px solid var(--
 .nbk{background:var(--cs);border:1px solid var(--c1);border-left:6px solid var(--c1);border-radius:16px;padding:12px 16px;margin:0 0 12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}.nbk.pl{--c1:#cfd8d3;--c2:#40564c;--cs:#f6f9f7}
 .nbh{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.12rem;color:var(--c2);margin:-2px 0 8px;padding-bottom:8px;border-bottom:2px dashed var(--c1);line-height:1.45}.nbn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--c1);color:#fff;display:grid;place-items:center;font-size:.85rem}
 .nbk .nh{color:var(--c2)}h3.nh{border-left:4px solid var(--c1);padding-left:8px}.nbk .nt th{background:var(--c1);color:#fff;border-color:var(--c1)}.nbk .nt td{background:rgba(255,255,255,.7)}.nbk .nhr{border-top-color:var(--c1)}
-.nfh{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;font-weight:700;font-size:1.15rem;padding:10px 16px;border-radius:14px;margin:20px 0 4px}
+.nfh{background:var(--cs);border:1px solid var(--c1);border-left:6px solid var(--c1);color:var(--c2);font-weight:700;font-size:1.15rem;padding:10px 16px;border-radius:14px;margin:20px 0 6px}
 @media print{
  .nfb,.nca,.ncr{display:none!important}
  .nvh,.nfh,.nbh{break-after:avoid}
@@ -886,7 +886,7 @@ async function bCsvX(sid){const s=BANK.find(x=>x.id==sid)||{name:'bank'};toast('
  if(!l.length)return toast('কোনো প্রশ্ন নেই');csv(s.name,[['Question','Opt1','Opt2','Opt3','Opt4','Opt5','Answer','Explanation'],...l.map(q=>[q.q,...[0,1,2,3,4].map(j=>(q.o||[])[j]||''),q.a.map(x=>x+1).join(','),q.e||''])])}
 async function bPdf(sid){const s=BANK.find(x=>x.id==sid)||{name:''};toast('প্রস্তুত হচ্ছে…');let l;try{l=await bAllQ(sid,3000)}catch(e){return toast('লোড হয়নি')}
  if(!l.length)return toast('কোনো প্রশ্ন নেই');
- $('#mn').innerHTML='<div class="pg">'+`<div class="ac" style="margin-bottom:10px"><a class="ob" href="#/qbank/${sid}">← ব্যাংকে ফিরুন</a></div>`+ttl(E(s.name))+`<p class="mu" style="text-align:center">মোট ${l.length} টি প্রশ্ন</p>`+l.map((q,i)=>`<div class="qr"><div><b>Q${i+1}.</b> ${RT(q.q)}${q.img?`<img src="${E(q.img)}">`:''}${q.o.map((o,j)=>`<p>${j+1}. ${RT(o)}</p>`).join('')}<p class="ra">Right Answer : ${q.a.map(x=>x+1).join(', ')}</p>${q.e&&String(q.e).trim()?`<div class="ex">💡 ${RT(q.e)}</div>`:''}</div></div>`).join('')+'</div>';scrollTo(0,0);setTimeout(()=>print(),400)}
+ $('#mn').innerHTML='<div class="pg">'+`<div class="ac" style="margin-bottom:10px"><button class="ob" onclick="nBack('#/qbank/${sid}')">← ব্যাংকে ফিরুন</button></div>`+ttl(E(s.name))+`<p class="mu" style="text-align:center">মোট ${l.length} টি প্রশ্ন</p>`+l.map((q,i)=>`<div class="qr"><div><b>Q${i+1}.</b> ${RT(q.q)}${q.img?`<img src="${E(q.img)}">`:''}${q.o.map((o,j)=>`<p>${j+1}. ${RT(o)}</p>`).join('')}<p class="ra">Right Answer : ${q.a.map(x=>x+1).join(', ')}</p>${q.e&&String(q.e).trim()?`<div class="ex">💡 ${RT(q.e)}</div>`:''}</div></div>`).join('')+'</div>';scrollTo(0,0);setTimeout(()=>print(),400)}
 async function bDelAllQ(sid){const s=BANK.find(x=>x.id==sid);if(!s||!s.n)return toast('এখানে কোনো মূল প্রশ্ন নেই');
  if(!confirm('"'+s.name+'"-এর '+s.n+' টি প্রশ্ন সব মুছবেন? (সাব-অধ্যায়ের প্রশ্ন মুছবে না)'))return;if(!confirm('আবার নিশ্চিত করুন — এটি ফেরানো যাবে না।'))return;
  try{const r=await api('bDelAll',{sid});if(r&&r.err)return toast(r.err);s.n=0;toast('সব প্রশ্ন মুছে গেছে ✔')}catch(e){return toast('মোছা হয়নি')}pBank(sid)}
@@ -920,9 +920,9 @@ function nImg(){const f=D.createElement('input');f.type='file';f.accept='image/*
 
 /* ===== স্টাডি নোট: ফোল্ডার (সীমাহীন স্তর) + নোট। অ্যাডমিন: #/notes — শিক্ষার্থী: #/nv ===== */
 let NL=[],NED=null,NPR='',NV=[];
-const NPAL=[['#10b981','#059669','#e9f9f2'],['#3b82f6','#2563eb','#eaf2fe'],['#f59e0b','#d97706','#fff6df'],['#ec4899','#db2777','#fdeaf4'],['#8b5cf6','#7c3aed','#f1ecfe'],['#06b6d4','#0891b2','#e3f8fc'],['#f97316','#ea580c','#ffefe2'],['#84cc16','#65a30d','#f3fae3']];
+const NPAL=[['#34b58a','#1f8f6a','#eaf8f2'],['#5b9bea','#3b78cc','#ebf3fd'],['#f2b04a','#c98012','#fff6e2'],['#ee7fa8','#cc4f81','#fdedf3'],['#9c86ee','#7660d0','#f2eefd'],['#3cc0cc','#1f97a6','#e6f8fa'],['#f58f6a','#d4673e','#fff0e8'],['#9acb4a','#6f9a22','#f4faea'],['#7d8ff0','#5568d6','#eef0fe'],['#e68ad8','#b95aab','#fcedf9']];
 const nHash=s=>{let h=0;for(const c of String(s||''))h=(h*31+c.charCodeAt(0))>>>0;return h%NPAL.length};
-const nVar=i=>{const p=NPAL[((i%8)+8)%8];return `--c1:${p[0]};--c2:${p[1]};--cs:${p[2]}`};
+const nVar=i=>{const p=NPAL[((i%NPAL.length)+NPAL.length)%NPAL.length];return `--c1:${p[0]};--c2:${p[1]};--cs:${p[2]}`};
 const nRoot=(L,id)=>{let x=L.find(y=>y.id==id),g=0;while(x&&x.par&&g++<40){const f=L.find(y=>y.id==x.par);if(!f)break;x=f}return x?x.id:id};
 const nCi=(L,id)=>id?nHash(nRoot(L,id)):0;
 const nKids=(L,par,t)=>L.filter(x=>(x.par||'')==(par||'')&&(!t||x.t==t));
@@ -942,7 +942,7 @@ function NR(s,base){base=base||0;const L=String(s||'').split('\n'),B=[{h:null,c:
   else if(!l.trim()){cl();cur().c+='<div style="height:6px"></div>'}
   else{cl();cur().c+='<p>'+RT(l)+'</p>'}
   i++}
- cl();let k=0;return B.filter(b=>b.h!==null||b.c.replace(/<div style="height:6px"><\/div>/g,'').trim()).map(b=>{const v=nVar(base+(b.h!==null?k++:0));return `<section class="nbk ${b.h===null?'pl':''}" style="${v}">${b.h!==null?`<div class="nbh"><span class="nbn">${k}</span>${RT(b.h)}</div>`:''}<div class="nbc">${b.c}</div></section>`}).join('')}
+ cl();let k=0;return B.filter(b=>b.h!==null||b.c.replace(/<div style="height:6px"><\/div>/g,'').trim()).map(b=>{const v=nVar(base);if(b.h!==null)k++;return `<section class="nbk ${b.h===null?'pl':''}" style="${v}">${b.h!==null?`<div class="nbh"><span class="nbn">${k}</span>${RT(b.h)}</div>`:''}<div class="nbc">${b.c}</div></section>`}).join('')}
 const nCrumb=(L,id,root,self)=>{const p=nPathOf(L,id);return `<div class="ncr"><a href="${root}">🏠 স্টাডি নোট</a>${p.map(f=>` <i>›</i> <a href="${root.replace(/\/?$/,'')}/f/${f.id}">${E(f.title)}</a>`).join('')}${self?` <i>›</i> <b>${E(self)}</b>`:''}</div>`};
 const nCnt=(L,id,pub)=>{const d=nDesc(L,id),n=d.filter(x=>x.t=='n');return {f:d.filter(x=>x.t=='f').length,n:n.length,on:n.filter(x=>x.show).length}};
 async function nLoad(){const r=await api('nAll',{});NL=r.items||[]}
@@ -955,7 +955,7 @@ async function pNotes(a,b,c){
 function nDraw(){const s=scrollY,fid=NPR,f=fid?NL.find(x=>x.id==fid):null,ci=nCi(NL,fid||''),cn=fid?nCnt(NL,fid):{f:NL.filter(x=>x.t=='f').length,n:NL.filter(x=>x.t=='n').length,on:NL.filter(x=>x.t=='n'&&x.show).length};
  const fs=nKids(NL,fid,'f'),ns=nKids(NL,fid,'n');
  const fcard=(x,i)=>{const c=nCnt(NL,x.id),v=nVar(nHash(x.id));return `<div class="nfk" style="${v}"><div class="nfm" onclick="go('#/notes/f/${x.id}')"><span class="nfi">📁</span><div class="nft"><b>${E(x.title)}</b><small>${c.f?c.f+' ফোল্ডার • ':''}${c.n} নোট${c.on?' • 🟢 '+c.on+' চালু':''}</small></div><span class="nfa">›</span></div><div class="nfb"><button class="ob" onclick="go('#/notes/f/${x.id}')">📂 খুলুন</button><button class="ordb" ${i?'':'disabled'} onclick="nMv('${x.id}',-1)">▲</button><button class="ordb" ${i<fs.length-1?'':'disabled'} onclick="nMv('${x.id}',1)">▼</button><button class="ob" onclick="nOpt('${x.id}')">⚙️ অপশন</button></div></div>`};
- const ncard=(x,i)=>`<div class="nc ${x.show?'on':''}" style="${nVar(ci)}"><div class="nct" onclick="go('#/notes/${x.id}')"><b>📄 ${E(x.title)}</b><span class="nb ${x.show?'g':''}">${x.show?'🟢 চালু':'⚪ বন্ধ'}</span></div><div class="nca"><button class="ob" onclick="go('#/notes/${x.id}')">👁️ দেখুন</button><button class="ob" onclick="go('#/notes/${x.id}/edit')">✏️ এডিট</button><button class="ob ${x.show?'':'g'}" onclick="nTg('${x.id}',${x.show?0:1})">${x.show?'🚫 বন্ধ':'✅ চালু'}</button><button class="ordb" ${i?'':'disabled'} onclick="nMv('${x.id}',-1)">▲</button><button class="ordb" ${i<ns.length-1?'':'disabled'} onclick="nMv('${x.id}',1)">▼</button><button class="ob" onclick="nOpt('${x.id}')">⚙️</button></div></div>`;
+ const ncard=(x,i)=>`<div class="nc ${x.show?'on':''}" style="${nVar(nHash(x.id))}"><div class="nct" onclick="go('#/notes/${x.id}')"><b>📄 ${E(x.title)}</b><span class="nb ${x.show?'g':''}">${x.show?'🟢 চালু':'⚪ বন্ধ'}</span></div><div class="nca"><button class="ob" onclick="go('#/notes/${x.id}')">👁️ দেখুন</button><button class="ob" onclick="go('#/notes/${x.id}/edit')">✏️ এডিট</button><button class="ob ${x.show?'':'g'}" onclick="nTg('${x.id}',${x.show?0:1})">${x.show?'🚫 বন্ধ':'✅ চালু'}</button><button class="ordb" ${i?'':'disabled'} onclick="nMv('${x.id}',-1)">▲</button><button class="ordb" ${i<ns.length-1?'':'disabled'} onclick="nMv('${x.id}',1)">▼</button><button class="ob" onclick="nOpt('${x.id}')">⚙️</button></div></div>`;
  const base=location.href.split('#')[0]+'#/nv'+(fid?'/f/'+fid:'');
  inst('Study Notes',(fid?nCrumb(NL,fid,'#/notes',f.title):'')+ttl(fid?'📂 '+E(f.title):'📖 স্টাডি নোট')+`<div class="bgc" style="${nVar(ci)};background:var(--cs);border-color:var(--c1)"><div class="bgh" style="color:var(--c2)">${fid?'এই ফোল্ডার':'📚 সূত্র, নিয়মাবলী ও নোট'}</div><p class="mu" style="margin:6px 0 10px">${cn.f} ফোল্ডার • ${cn.n} নোট (ভেতরের সহ) • শিক্ষার্থীদের জন্য চালু ${cn.on} টি</p><div class="bg"><button class="ob g w" onclick="go('#/notes/new${fid?'/'+fid:''}')">➕ নতুন নোট লিখুন</button><button class="ob" onclick="nFold('','${fid}')">📁 নতুন ফোল্ডার</button>${fid?`<button class="ob" onclick="nOpt('${fid}')">⚙️ ফোল্ডার অপশন</button>`:`<button class="ob" onclick="cp('${base}')">🔗 শিক্ষার্থীদের লিংক</button>`}<button class="ob" onclick="window.open('${base}','_blank')">👁️ শিক্ষার্থীর দৃষ্টিতে</button>${cn.n?`<button class="ob w" onclick="nPdfAll('${fid}',0)">📄 ${fid?'এই ফোল্ডারের':'সব'} নোট একসাথে PDF</button>`:''}</div></div>`
  +(fs.length?`<div class="nsh">📁 ফোল্ডার <span>${fs.length}</span></div>`+fs.map(fcard).join(''):'')
@@ -977,7 +977,7 @@ async function nTg(id,v){try{await api('nShow',{id,show:v});toast(v?'শিক�
 function nMv(id,d){const x=NL.find(y=>y.id==id),sm=NL.filter(y=>y.t==x.t&&(y.par||'')==(x.par||'')).sort((a,b)=>a.o-b.o),i=sm.indexOf(x),y=sm[i+d];if(!y)return;
  sm[i]=y;sm[i+d]=x;sm.forEach((z,j)=>z.o=j);NL.sort((a,b)=>(a.t==b.t?0:a.t=='f'?-1:1)||(a.o-b.o));nDraw();api('nOrd',{ids:sm.map(z=>z.id)}).catch(()=>toast('⚠️ ক্রম সংরক্ষণ হয়নি'))}
 async function pNView(id){inst('Study Notes',ttl('📖')+'<p class="mu" style="text-align:center">লোড হচ্ছে…</p>');const h=location.hash;let r;try{await nLoad();r=await api('nBody',{id})}catch(e){if(e&&e.auth)return;return toast('লোড হয়নি')}if(location.hash!=h)return;
- const n=r&&r.n;if(!n){toast('নোট পাওয়া যায়নি');return go('#/notes')}const ci=n.par?nCi(NL,n.par):0;
+ const n=r&&r.n;if(!n){toast('নোট পাওয়া যায়নি');return go('#/notes')}const ci=nHash(n.id);
  inst('Study Notes',nCrumb(NL,n.id,'#/notes',n.title)+`<div class="bg"><button class="ob" onclick="go('#/notes/${id}/edit')">✏️ এডিট</button><button class="ob g" onclick="print()">📄 PDF</button><button class="ob r w" onclick="nDel('${id}',1)">🗑️ নোটটি মুছুন</button></div>`+nNote(n.title,NR(n.body,ci),ci,n.path.map(p=>p.title)))}
 const nNote=(title,body,ci,path)=>`<div class="nview" style="${nVar(ci)}"><div class="nvh">${path&&path.length?`<div class="nvc">📂 ${path.map(E).join(' › ')}</div>`:''}<h1 class="nvt">${E(title)}</h1></div><div class="nbody">${body}</div></div>`;
 
@@ -993,29 +993,30 @@ async function pNEd(id,par0){let n={id:'',title:'',par:par0||'',body:'',show:0};
  ${nTB()}
  <label class="nck"><input type="checkbox" id="ns" ${n.show?'checked':''}> শিক্ষার্থীদের জন্য চালু রাখুন</label>
  <div class="bg" style="margin-top:12px"><button class="ob g w" onclick="nSv('${id}')">💾 সংরক্ষণ করুন</button><button class="ob" onclick="nPrev()">👁️ প্রিভিউ</button><button class="ob" onclick="go('${back}')">বাতিল</button></div><div id="npv" style="display:none"></div>`)}
-function nPrev(){const e=$('#npv');if(e.style.display=='block'){e.style.display='none';return}const par=$('#np').value;e.innerHTML=nNote($('#nt').value||'শিরোনাম',NR($('#fq').value,par?nCi(NL,par):0),par?nCi(NL,par):0,par?[...nPathOf(NL,par),NL.find(x=>x.id==par)].map(x=>x.title):[]);e.style.display='block';e.scrollIntoView({behavior:'smooth'})}
+function nPrev(){const e=$('#npv');if(e.style.display=='block'){e.style.display='none';return}const par=$('#np').value,pc=nHash((NED&&NED.id)||$('#nt').value||'x');e.innerHTML=nNote($('#nt').value||'শিরোনাম',NR($('#fq').value,pc),pc,par?[...nPathOf(NL,par),NL.find(x=>x.id==par)].map(x=>x.title):[]);e.style.display='block';e.scrollIntoView({behavior:'smooth'})}
 async function nSv(id){const title=$('#nt').value.trim();if(!title)return toast('শিরোনাম লিখুন');if(!$('#fq').value.trim())return toast('কিছু লিখুন');
  toast('সংরক্ষণ হচ্ছে…');try{const r=await api('nSave',{id,title,par:$('#np').value,body:$('#fq').value,show:$('#ns').checked?1:0});if(r&&r.err)return toast(r.err);toast('সংরক্ষিত ✔');go('#/notes/'+r.id)}catch(e){toast('⚠️ সংরক্ষণ হয়নি — আবার চেষ্টা করুন')}}
 /* ---------- সব নোট একসাথে PDF (প্রথম থেকে শেষ পর্যন্ত একটানা, ফাঁকা জায়গা ছাড়া) ---------- */
+function nBack(h){if(location.hash==h)route();else location.hash=h}
 async function nPdfAll(fid,pub){const back=pub?'#/nv'+(fid?'/f/'+fid:''):'#/notes'+(fid?'/f/'+fid:'');toast('প্রস্তুত হচ্ছে…');let r;try{r=await api(pub?'nPubAll':'nAllBody',{fid:fid||''})}catch(e){return toast('লোড হয়নি')}
  const l=(r&&r.items)||[];if(!l.length)return toast('কোনো নোট নেই');const d0=r.root?r.root.depth-1:0,nm=r.root?r.root.title:'সব নোট';let prev=[],o='';
  l.forEach(n=>{const p=n.path.slice(d0);let k=0;while(k<prev.length&&k<p.length&&prev[k].id==p[k].id)k++;
-  for(let j=k;j<p.length;j++)o+=`<div class="nfh" style="${nVar(nHash(n.path[0]?n.path[0].id:p[j].id))}">${'📂 '.repeat(1)}${E(p[j].title)}</div>`;prev=p;
-  const ci=n.path[0]?nHash(n.path[0].id):0;o+=`<div class="nview" style="${nVar(ci)}"><div class="nvh"><h1 class="nvt">${E(n.title)}</h1></div><div class="nbody">${NR(n.body,ci)}</div></div>`});
- $('#mn').innerHTML='<div class="pg">'+`<div class="bg"><a class="ob" href="${back}">← ফিরুন</a><button class="ob g" onclick="print()">📄 PDF ডাউনলোড</button></div><h1 class="ttl">📖 ${E(nm)}</h1><p class="mu" style="text-align:center">মোট ${l.length} টি নোট</p>`+o+'</div>';scrollTo(0,0);setTimeout(()=>print(),500)}
+  for(let j=k;j<p.length;j++)o+=`<div class="nfh" style="${nVar(nHash(p[j].id))}">${'📂 '.repeat(1)}${E(p[j].title)}</div>`;prev=p;
+  const ci=nHash(n.id);o+=`<div class="nview" style="${nVar(ci)}"><div class="nvh"><h1 class="nvt">${E(n.title)}</h1></div><div class="nbody">${NR(n.body,ci)}</div></div>`});
+ $('#mn').innerHTML='<div class="pg">'+`<div class="bg"><button class="ob" onclick="nBack('${back}')">← ফিরুন</button><button class="ob g" onclick="print()">📄 PDF ডাউনলোড</button></div><h1 class="ttl">📖 ${E(nm)}</h1><p class="mu" style="text-align:center">মোট ${l.length} টি নোট</p>`+o+'</div>';scrollTo(0,0);setTimeout(()=>print(),500)}
 /* ---------- শিক্ষার্থীর পাতা (লগইন ছাড়া): #/nv , #/nv/f/FID , #/nv/NOTEID ---------- */
 async function pNV(a,b){D.body.classList.add('tk');D.body.dataset.th='';$('#hd').className='t';$('#ht').textContent='📖 স্টাডি নোট';mo(0);
  const set=h=>{$('#mn').innerHTML='<div class="pg">'+h+'</div>';scrollTo(0,0)},bad=()=>set(ttl('সংযোগ হয়নি')+'<div class="ac"><button class="bt" onclick="route()">আবার চেষ্টা করুন</button></div>');
  set('<p class="mu" style="text-align:center;margin-top:40px">লোড হচ্ছে…</p>');const h=location.hash;
  if(a&&a!='f'){let r;try{r=await api('nPub',{id:a});await nvLoad()}catch(e){return bad()}if(location.hash!=h)return;
   if(!r||r.err)return set(ttl('নোটটি পাওয়া যায়নি')+`<p class="mu" style="text-align:center">${E((r&&r.err)||'')}</p><div class="ac"><a class="bt" href="#/nv">← সব নোট</a></div>`);
-  const ci=r.path[0]?nHash(r.path[0].id):0,pf=r.path.length?'#/nv/f/'+r.path[r.path.length-1].id:'#/nv';
+  const ci=nHash(r.id),pf=r.path.length?'#/nv/f/'+r.path[r.path.length-1].id:'#/nv';
   return set(`<div class="ncr"><a href="#/nv">🏠 স্টাডি নোট</a>${r.path.map(f=>` <i>›</i> <a href="#/nv/f/${f.id}">${E(f.title)}</a>`).join('')}</div><div class="bg"><a class="ob" href="${pf}">← ফিরুন</a><button class="ob g" onclick="print()">📄 PDF ডাউনলোড</button></div>`+nNote(r.title,NR(r.body,ci),ci,r.path.map(p=>p.title)))}
  try{await nvLoad()}catch(e){return bad()}if(location.hash!=h)return;
  const fid=a=='f'?b:'',L=NV,f=fid?L.find(x=>x.id==fid&&x.t=='f'):null;if(fid&&!f)return set(ttl('ফোল্ডারটি পাওয়া যায়নি')+'<div class="ac"><a class="bt" href="#/nv">← সব নোট</a></div>');
  const fs=nKids(L,fid,'f'),ns=nKids(L,fid,'n'),ci=nCi(L,fid||'');
  const fcard=x=>{const c=nCnt(L,x.id);return `<div class="nfk" style="${nVar(nHash(x.id))}"><div class="nfm" onclick="location.hash='#/nv/f/${x.id}'"><span class="nfi">📁</span><div class="nft"><b>${E(x.title)}</b><small>${c.f?c.f+' ফোল্ডার • ':''}${c.n} নোট</small></div><span class="nfa">›</span></div></div>`};
- const ncard=x=>`<div class="nc on" style="${nVar(ci)};cursor:pointer" onclick="location.hash='#/nv/${x.id}'"><div class="nct"><b>📄 ${E(x.title)}</b><span class="nb g">পড়ুন ▶</span></div></div>`;
+ const ncard=x=>`<div class="nc on" style="${nVar(nHash(x.id))};cursor:pointer" onclick="location.hash='#/nv/${x.id}'"><div class="nct"><b>📄 ${E(x.title)}</b><span class="nb g">পড়ুন ▶</span></div></div>`;
  const tot=L.filter(x=>x.t=='n').length;
  set((fid?nCrumb(L,fid,'#/nv',f.title):'')+ttl(fid?'📂 '+E(f.title):'📖 স্টাডি নোট')+(tot?`<div class="ac" style="margin-bottom:12px"><button class="bt g" onclick="nPdfAll('${fid}',1)">📄 ${fid?'এই ফোল্ডারের':'সব'} নোট একসাথে PDF</button></div>`:'')
  +(fs.length?`<div class="nsh">📁 ফোল্ডার <span>${fs.length}</span></div>`+fs.map(fcard).join(''):'')+(ns.length?`<div class="nsh">📄 নোট <span>${ns.length}</span></div>`+ns.map(ncard).join(''):'')
