@@ -217,6 +217,17 @@ pre{background:var(--cd);padding:10px;border-radius:10px;border:1px solid var(--
 .bgc.c2{background:linear-gradient(135deg,#ecfbf3,#dcf5e8);border-color:#b6e5cb}.bgc.c2 .bgh{color:#047857}
 .bgc.c3{background:linear-gradient(135deg,#fff7ea,#ffeed4);border-color:#f5d6a0}.bgc.c3 .bgh{color:#b45309}
 .bkn{background:#ecfbf3;border:1px solid #b6e5cb;color:#047857;border-radius:12px;padding:8px 12px;margin:0 0 12px;font-size:.92rem}
+
+.nc{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;margin:0 0 10px;box-shadow:var(--sh)}.nc.on{border-left:4px solid #34b27b}
+.nct{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}.nct b{font-weight:600;font-size:1.05rem}
+.nb{font-size:.74rem;font-weight:600;padding:2px 10px;border-radius:99px;background:#eef1f0;color:#6b7c75;white-space:nowrap}.nb.g{background:#e4f6ec;color:#0f7a4d}
+.nca{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.nca .ob{padding:7px 12px;font-size:.88rem}
+.ncat{margin:16px 0}.nchp{float:right;padding:4px 10px;font-size:.78rem}.nch{font-weight:700;color:var(--btc);margin:0 0 8px;font-size:1.02rem}.nch span{font-size:.75rem;background:#e7f1ec;color:#047857;border-radius:99px;padding:1px 9px;margin-left:4px}
+.nl{display:block;font-weight:600;margin:12px 0 4px;color:var(--mu);font-size:.9rem}.nck{display:flex;align-items:center;gap:8px;margin:14px 0 4px;font-weight:600}.nck input{width:20px;height:20px;margin:0}.nf{margin:6px 0}
+.nview{background:var(--cd);border:1px solid var(--bd);border-radius:18px;padding:18px 18px 12px;margin-top:14px;box-shadow:var(--sh)}.nvc{color:var(--btc);font-weight:600;font-size:.9rem}.nvt{font-size:1.4rem;margin:4px 0 12px;padding-bottom:10px;border-bottom:2px solid var(--bd);line-height:1.4}
+.nbody{line-height:1.85;font-size:1.04rem}.nbody p{margin:4px 0}.nbody img{max-height:none!important;max-width:100%}.nh{margin:16px 0 6px;color:var(--btc);line-height:1.4}h2.nh{font-size:1.25rem}h3.nh{font-size:1.12rem}h4.nh{font-size:1.04rem}
+.nu{margin:4px 0 4px 22px}.nhr{border:0;border-top:1.5px dashed var(--bd);margin:14px 0}.ntw{overflow-x:auto;margin:8px 0}.nt{border-collapse:collapse;width:100%}.nt th,.nt td{border:1px solid var(--bd);padding:7px 10px;text-align:left}.nt th{background:#eef7f2;color:var(--btc)}
+@media print{.nchp{display:none!important}.nview.npb{break-before:page}.nview{border:0;box-shadow:none;padding:0}.nca,.ordb{display:none!important}}
 </style>
 <script>
 /* Disable red spell-check underline everywhere */
@@ -304,20 +315,21 @@ function shell(title,menu,t,body){
  $('#lg').innerHTML=t?`<div class="tn">${E(t.name)}</div>`:`<i>${DB.icon?`<img class="icoi" src="${E(DB.icon)}" alt="">`:'🎯'}</i><div class="ins">${E(DB.inst)} ✅</div>`;
  $('#nv').innerHTML=menu.map(m=>`<a href="${m[2]}" class="${h===m[2]||(t&&m[2].length>TB.length&&h.startsWith(m[2]))?'on':''}"><i>${m[0]}</i>${m[1]}</a>`).join('');
  $('#mn').innerHTML=`<div class="pg">${body}</div>`;mo(0);scrollTo(0,0)}
-const IM=[['🏠','Institution','#/'],['👤','Profile','#/profile'],['🗂️','Category','#/cat'],['↕️','Reorder','#/reorder'],['✏️','Practice','#/practice'],['🎓','Students','#/students'],['🗃️','Question Bank','#/qbank'],['🔎','Search','#/search'],['🛟','Support','#/support'],['🚪','Logout','#/logout']];
+const IM=[['🏠','Institution','#/'],['👤','Profile','#/profile'],['🗂️','Category','#/cat'],['↕️','Reorder','#/reorder'],['✏️','Practice','#/practice'],['🎓','Students','#/students'],['🗃️','Question Bank','#/qbank'],['🔎','Search','#/search'],['📖','Study Notes','#/notes'],['🛟','Support','#/support'],['🚪','Logout','#/logout']];
 const inst=(title,body)=>{TB='';shell(title,IM,null,body)};
 function route(){icoApply();clearInterval(TM);D.body.classList.remove('inx');qnC();D.body.classList.remove('tk');D.body.dataset.th='';
  const p=(location.hash.slice(2)||'').split('/'),v=p[0];
  if(v!=='search')SSEL.clear();if(v!=='students'){SEL=new Set();HSEL=new Set()}if(v!=='qbank')BSEL=new Map(); // পেজ ছাড়লে নির্বাচন মুছে যায়
  if(v==='take'&&p[2]!=='p')return take(p[1],false);
  if(v==='sp')return spPage(p[1],p[2]);
+ if(v==='nv')return pNV(p[1]);
  if(v==='pp')return take(p[1],true,true);
  if(v==='logout'){sessionStorage.removeItem('qm_tk');DB=null;STUC=null;location.hash='#/';return}
  if(!authed())return loginPg();
  if(!DB)return init();
  if(v==='take')return take(p[1],true,false);
  if(v==='t'){const t=tst(p[1]);if(!t)return go('#/');const h=location.hash;if(!t.qs)$('#mn').innerHTML='<div class="pg"><p class="mu" style="text-align:center;margin-top:40px">লোড হচ্ছে…</p></div>';return ensureQs(t).then(()=>{if(location.hash==h)adm(t,p[2]||'dash',p[3])}).catch(()=>{})}
- ({'':home,create:pCreate,cat:pCat,reorder:pRe,practice:pPr,profile:pPf,support:pSp,students:()=>pStu(p[1]),qbank:()=>pBank(p[1],p[2],p[3]),search:pSearch,...(window.PWA_R||{})}[v]||home)()}
+ ({'':home,create:pCreate,cat:pCat,reorder:pRe,practice:pPr,profile:pPf,support:pSp,students:()=>pStu(p[1]),qbank:()=>pBank(p[1],p[2],p[3]),search:pSearch,notes:()=>pNotes(p[1],p[2]),...(window.PWA_R||{})}[v]||home)()}
 
 /* ===== Admin login ===== */
 const authed=()=>!!sessionStorage.getItem('qm_tk');
@@ -876,6 +888,64 @@ function bOPg(d){BO.p+=d;bOLoad()}
 async function pBOrd(sid){BO={sid,p:0,l:[],q:Promise.resolve(),pend:0};const s=BANK.find(x=>x.id==sid);if(!s)return go('#/qbank');
  inst('Question Bank',ttl('ক্রম পরিবর্তন')+`<div class="ac" style="margin-bottom:10px"><a class="ob" href="#/qbank/${sid}">← ${E(s.name)}</a></div><p class="mu" style="text-align:center;margin:0 0 8px">▲ ▼ দিয়ে এক ধাপ, ⤒ দিয়ে সবার ওপরে, অথবা নম্বরে চাপ দিয়ে সরাসরি নির্দিষ্ট নম্বরে পাঠান। প্রতিটি পরিবর্তন নিজে থেকেই সংরক্ষণ হয়।</p><div id="bosv" class="bkn" style="display:none;text-align:center"></div><div id="bol"><p class="mu" style="text-align:center">Loading…</p></div><div class="row" id="bopg"></div>`);
  if(!s.n){$('#bol').innerHTML='<p class="mu" style="text-align:center">এই বিষয়ে কোনো মূল প্রশ্ন নেই।</p>';return}bOLoad()}
+const nTB=()=>`<div class="tbw" onmousedown="event.preventDefault()"><div class="tb">${TG.map(x=>`<button onclick="rtw('${x[0]}')">${x[1]}</button>`).join('')}</div><div class="tb m"><button title="ভগ্নাংশ" onclick="rtw('f')"><span class="mf"><span>a</span><span>b</span></span></button><button title="বর্গমূল" onclick="rtw('r')">√x</button><button title="n-তম মূল (ঘনমূল, ৪র্থ মূল…)" onclick="rtw('rn')">ⁿ√x</button><button title="উপরে দাগ" onclick="rtw('ov')"><span style="border-top:1.5px solid currentColor;padding:0 3px">x</span></button><button title="ভেক্টর (উপরে তীর)" onclick="rtw('vc')">x⃗</button><button title="উপর-নিচ একসাথে (ঘাত ও সাবস্ক্রিপ্ট স্তরে)" onclick="rtw('ss')">x<sup style="font-size:.6em">a</sup><sub style="font-size:.6em;margin-left:-.5em">b</sub></button><button title="নির্দিষ্ট সীমাসহ যোগফল Σ" onclick="rtw('lm:∑')">∑ᵃᵇ</button><button title="নির্দিষ্ট সীমাসহ ইন্টিগ্রাল ∫" onclick="rtw('lm:∫')">∫ᵃᵇ</button><button title="লিমিট (lim)" onclick="rtw('lm:lim')">lim</button><button title="গুণফল Π (সীমাসহ)" onclick="rtw('lm:∏')">∏ᵃᵇ</button><button title="কম্বিনেশন/বাইনোমিয়াল (n উপরে, r নিচে)" onclick="rtw('bn')">(ⁿᵣ)</button><i class="sp"></i>${[...'π∞±×÷≠≈≤≥°∑∫θαβΔ∠△∴∈∪∩⊂→∥⟂λμσφωρΣΩ⇒⇔∀∃∅≡≅∼∝∂∇∘⊥⊆⊇∉′″‰'].map(c=>`<button onclick="ins('${c}')">${c}</button>`).join('')}</div><div class="tbl" id="tbl">Applies to: <b>নোট</b></div></div><div id="pvw" class="pvw"></div>`;
+/* ===== স্টাডি নোট: সূত্র, নিয়মাবলী ইত্যাদি (অ্যাডমিন: #/notes — শিক্ষার্থী: #/nv) ===== */
+let NL=null,NED=null;
+const nTbl=rows=>{const c=r=>r.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(x=>x.trim()),sep=r=>/^[\s:|-]+$/.test(r)&&r.indexOf('-')>=0,hd=rows.length>1&&sep(rows[1]),b=rows.filter(r=>!sep(r)).map(c);
+ return '<div class="ntw"><table class="nt">'+b.map((r,i)=>'<tr>'+r.map(x=>(i==0&&hd?'<th>':'<td>')+RT(x)+(i==0&&hd?'</th>':'</td>')).join('')+'</tr>').join('')+'</table></div>'};
+function NR(s){const L=String(s||'').split('\n');let o='',i=0,ul=0;const cl=()=>{if(ul){o+='</ul>';ul=0}};
+ while(i<L.length){const l=L[i];let m;
+  if(/^\s*\|/.test(l)){cl();const rows=[];while(i<L.length&&/^\s*\|/.test(L[i])){rows.push(L[i]);i++}o+=nTbl(rows);continue}
+  if(/^\s*-{3,}\s*$/.test(l))o+=(cl(),'<hr class="nhr">');
+  else if(m=l.match(/^(#{1,3})\s+(.*)$/)){cl();o+=`<h${m[1].length+1} class="nh">${RT(m[2])}</h${m[1].length+1}>`}
+  else if(m=l.match(/^\s*[-•*]\s+(.*)$/)){if(!ul){o+='<ul class="nu">';ul=1}o+='<li>'+RT(m[1])+'</li>'}
+  else if(!l.trim()){cl();o+='<div style="height:8px"></div>'}
+  else{cl();o+='<p>'+RT(l)+'</p>'}
+  i++}
+ cl();return o}
+const nGroup=(items,row,pub)=>{const g=[],m={};items.forEach(x=>{const c=x.cat||'সাধারণ';if(!m[c]){m[c]={c,l:[]};g.push(m[c])}m[c].l.push(x)});return g.map(x=>`<div class="ncat"><div class="nch">📂 ${E(x.c)} <span>${x.l.length}</span><button class="ob nchp" onclick="nPdfAll(this.dataset.c,${pub?1:0})" data-c="${E(x.c)}">📄 এই বিভাগের PDF</button></div>${x.l.map(row).join('')}</div>`).join('')};
+async function nLoad(){const r=await api('nAll',{});NL=r.items||[]}
+async function pNotes(id,sub){
+ if(id=='new')return pNEd('');if(id&&sub=='edit')return pNEd(id);if(id)return pNView(id);
+ inst('Study Notes',ttl('📖 স্টাডি নোট')+'<p class="mu" style="text-align:center">লোড হচ্ছে…</p>');const h=location.hash;
+ try{await nLoad()}catch(e){if(e&&e.auth)return;return toast('লোড হয়নি')}if(location.hash!=h)return;nDraw()}
+function nDraw(){const s=scrollY,on=NL.filter(x=>x.show).length;
+ const row=x=>{const sm=NL.filter(y=>(y.cat||'সাধারণ')==(x.cat||'সাধারণ')),i=sm.indexOf(x);return `<div class="nc ${x.show?'on':''}"><div class="nct" onclick="go('#/notes/${x.id}')"><b>${E(x.title)}</b><span class="nb ${x.show?'g':''}">${x.show?'🟢 শিক্ষার্থীদের জন্য চালু':'⚪ বন্ধ'}</span></div><div class="nca"><button class="ob" onclick="go('#/notes/${x.id}')">👁️ দেখুন</button><button class="ob" onclick="go('#/notes/${x.id}/edit')">✏️ এডিট</button><button class="ob ${x.show?'':'g'}" onclick="nTg('${x.id}',${x.show?0:1})">${x.show?'🚫 বন্ধ করুন':'✅ চালু করুন'}</button><button class="ordb" ${i?'':'disabled'} onclick="nMv('${x.id}',-1)">▲</button><button class="ordb" ${i<sm.length-1?'':'disabled'} onclick="nMv('${x.id}',1)">▼</button></div></div>`};
+ inst('Study Notes',ttl('📖 স্টাডি নোট')+`<div class="bgc c1"><div class="bgh">📚 সূত্র, নিয়মাবলী ও নোট</div><p class="mu" style="margin:6px 0 10px">মোট ${NL.length} টি নোট • শিক্ষার্থীদের জন্য চালু ${on} টি</p><div class="bg"><button class="ob g w" onclick="go('#/notes/new')">➕ নতুন নোট লিখুন</button><button class="ob" onclick="cp(location.href.split('#')[0]+'#/nv')">🔗 শিক্ষার্থীদের লিংক</button><button class="ob" onclick="window.open(location.href.split('#')[0]+'#/nv','_blank')">👁️ শিক্ষার্থীর দৃষ্টিতে</button>${NL.length?`<button class="ob w" onclick="nPdfAll('',0)">📄 সব নোট একসাথে PDF</button>`:''}</div></div>`+(NL.length?nGroup(NL,row):'<p class="mu" style="text-align:center;margin-top:30px">এখনো কোনো নোট নেই। ওপরের বাটনে চাপ দিয়ে প্রথম নোটটি লিখুন।</p>'));scrollTo(0,s)}
+async function nTg(id,v){const x=NL.find(y=>y.id==id);try{await api('nShow',{id,show:v});x.show=v;toast(v?'শিক্ষার্থীদের জন্য চালু ✔':'শিক্ষার্থীদের জন্য বন্ধ ✔')}catch(e){return toast('হয়নি')}pNotes()}
+async function nMv(id,d){const x=NL.find(y=>y.id==id),c=x.cat||'সাধারণ',sm=NL.filter(y=>(y.cat||'সাধারণ')==c),i=sm.indexOf(x),y=sm[i+d];if(!y)return;
+ const a=NL.indexOf(x),b=NL.indexOf(y);NL[a]=y;NL[b]=x;NL.forEach((z,j)=>z.o=j);nDraw();api('nOrd',{ids:NL.map(z=>z.id)}).catch(()=>toast('⚠️ ক্রম সংরক্ষণ হয়নি'))}
+async function nPdfAll(cat,pub){const back=pub?'#/nv':'#/notes';toast('প্রস্তুত হচ্ছে…');let r;try{r=await api(pub?'nPubAll':'nAllBody',{cat:cat||''})}catch(e){return toast('লোড হয়নি')}
+ const l=(r&&r.items)||[];if(!l.length)return toast('কোনো নোট নেই');
+ const nm=cat||'সব নোট';$('#mn').innerHTML='<div class="pg">'+`<div class="bg"><a class="ob" href="${back}">← ফিরুন</a><button class="ob g" onclick="print()">📄 PDF ডাউনলোড</button></div>`+`<h1 class="ttl">📖 ${E(nm)}</h1><p class="mu" style="text-align:center">মোট ${l.length} টি নোট</p>`+l.map((n,i)=>`<div class="nview ${i?'npb':''}"><div class="nvc">📂 ${E(n.cat)}</div><h1 class="nvt">${E(n.title)}</h1><div class="nbody">${NR(n.body)}</div></div>`).join('')+'</div>';scrollTo(0,0);setTimeout(()=>print(),500)}
+async function pNView(id){inst('Study Notes',ttl('📖')+'<p class="mu" style="text-align:center">লোড হচ্ছে…</p>');const h=location.hash;let r;try{r=await api('nBody',{id})}catch(e){if(e&&e.auth)return;return toast('লোড হয়নি')}if(location.hash!=h)return;
+ const n=r&&r.n;if(!n){toast('নোট পাওয়া যায়নি');return go('#/notes')}
+ inst('Study Notes',`<div class="ac" style="margin-bottom:8px"><a class="ob" href="#/notes">← সব নোট</a></div><div class="bg"><button class="ob" onclick="go('#/notes/${id}/edit')">✏️ এডিট</button><button class="ob g" onclick="print()">📄 PDF</button></div><div class="nview"><div class="nvc">📂 ${E(n.cat)}</div><h1 class="nvt">${E(n.title)}</h1><div class="nbody">${NR(n.body)}</div></div>`)}
+async function pNEd(id){let n={id:'',title:'',cat:'',body:'',show:0};NED=n;
+ inst('Study Notes',ttl(id?'নোট এডিট':'নতুন নোট')+'<p class="mu" style="text-align:center">লোড হচ্ছে…</p>');const h=location.hash;
+ try{await nLoad();if(id){const r=await api('nBody',{id});if(!r.n){toast('নোট পাওয়া যায়নি');return go('#/notes')}n=r.n}}catch(e){if(e&&e.auth)return;return toast('লোড হয়নি')}
+ if(location.hash!=h)return;NED=n;const cats=[...new Set(NL.map(x=>x.cat||'সাধারণ'))];
+ inst('Study Notes',`<div class="ac" style="margin-bottom:8px"><a class="ob" href="#/notes">← সব নোট</a></div>`+ttl(id?'✏️ নোট এডিট':'➕ নতুন নোট')+`<label class="nl">শিরোনাম</label><input id="nt" placeholder="যেমন: Tense-এর নিয়ম / ত্রিকোণমিতির সূত্র" value="${E(n.title)}"><label class="nl">বিভাগ (বিষয়)</label><input id="nc" list="ncl" placeholder="যেমন: গণিত, English Grammar, বাংলা ব্যাকরণ" value="${E(n.cat)}"><datalist id="ncl">${cats.map(c=>`<option value="${E(c)}">`).join('')}</datalist>
+ <label class="nl">লেখা</label><textarea id="fq" class="rtf" data-lb="নোট" rows="14" placeholder="এখানে নিয়ম বা সূত্র লিখুন…">${E(n.body)}</textarea>
+ <div class="tb nf"><button onclick="nIns('# ')">শিরোনাম</button><button onclick="nIns('## ')">উপ-শিরোনাম</button><button onclick="nIns('- ')">• তালিকা</button><button onclick="nIns('---')">━ রেখা</button><button onclick="nIns('| বিষয় | নিয়ম |\\n|---|---|\\n|  |  |\\n')">⊞ টেবিল</button><button onclick="nImg()">🖼️ ছবি</button></div>
+ ${nTB()}
+ <label class="nck"><input type="checkbox" id="ns" ${n.show?'checked':''}> শিক্ষার্থীদের জন্য চালু রাখুন</label>
+ <div class="bg" style="margin-top:12px"><button class="ob g w" onclick="nSv('${id}')">💾 সংরক্ষণ করুন</button><button class="ob" onclick="nPrev()">👁️ প্রিভিউ</button><button class="ob" onclick="go('#/notes')">বাতিল</button></div><div id="npv" class="nview" style="display:none"></div>`)}
+function nIns(t){const x=$('#fq');x.focus();const s=x.selectionStart,l=x.value.lastIndexOf('\n',s-1)+1;x.setRangeText(x.value.slice(l,s)===''?t:'\n'+t,s,x.selectionEnd,'end');upv()}
+function nImg(){const f=D.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const z=Math.min(1,800/im.width),c=D.createElement('canvas');c.width=Math.max(1,Math.round(im.width*z));c.height=Math.max(1,Math.round(im.height*z));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const t=$('#fq'),s=t.selectionStart;t.setRangeText('\n<im>'+c.toDataURL('image/jpeg',.8)+'</im>\n',s,s,'end');toast('ছবি যোগ হয়েছে ✔')};im.onerror=()=>toast('ছবিটি পড়া যায়নি');im.src=r.result};r.readAsDataURL(f.files[0])};f.click()}
+function nPrev(){const e=$('#npv');if(e.style.display=='block'){e.style.display='none';return}e.innerHTML=`<div class="nvc">📂 ${E($('#nc').value||'সাধারণ')}</div><h1 class="nvt">${E($('#nt').value)}</h1><div class="nbody">${NR($('#fq').value)}</div>`;e.style.display='block';e.scrollIntoView({behavior:'smooth'})}
+async function nSv(id){const title=$('#nt').value.trim();if(!title)return toast('শিরোনাম লিখুন');if(!$('#fq').value.trim())return toast('কিছু লিখুন');
+ toast('সংরক্ষণ হচ্ছে…');try{const r=await api('nSave',{id,title,cat:$('#nc').value,body:$('#fq').value,show:$('#ns').checked?1:0});if(r&&r.err)return toast(r.err);toast('সংরক্ষিত ✔');go('#/notes/'+r.id)}catch(e){toast('⚠️ সংরক্ষণ হয়নি — আবার চেষ্টা করুন')}}
+/* শিক্ষার্থীর পাতা (লগইন ছাড়া): #/nv , #/nv/ID */
+async function pNV(id){D.body.classList.add('tk');D.body.dataset.th='';$('#hd').className='t';$('#ht').textContent='📖 স্টাডি নোট';mo(0);
+ const set=h=>{$('#mn').innerHTML='<div class="pg">'+h+'</div>';scrollTo(0,0)};set('<p class="mu" style="text-align:center;margin-top:40px">লোড হচ্ছে…</p>');const h=location.hash;
+ if(id){let r;try{r=await api('nPub',{id})}catch(e){return set(ttl('সংযোগ হয়নি')+'<div class="ac"><button class="bt" onclick="route()">আবার চেষ্টা করুন</button></div>')}
+  if(location.hash!=h)return;if(!r||r.err)return set(ttl('নোটটি পাওয়া যায়নি')+`<p class="mu" style="text-align:center">${E((r&&r.err)||'')}</p><div class="ac"><a class="bt" href="#/nv">← সব নোট</a></div>`);
+  return set(`<div class="bg"><a class="ob" href="#/nv">← সব নোট</a><button class="ob g" onclick="print()">📄 PDF ডাউনলোড</button></div><div class="nview"><div class="nvc">📂 ${E(r.cat)}</div><h1 class="nvt">${E(r.title)}</h1><div class="nbody">${NR(r.body)}</div></div>`)}
+ let r;try{r=await api('nPubList',{})}catch(e){return set(ttl('সংযোগ হয়নি')+'<div class="ac"><button class="bt" onclick="route()">আবার চেষ্টা করুন</button></div>')}
+ if(location.hash!=h)return;const l=(r&&r.items)||[];
+ set(ttl('📖 স্টাডি নোট')+(l.length?`<div class="ac" style="margin-bottom:12px"><button class="bt g" onclick="nPdfAll('',1)">📄 সব নোট একসাথে PDF</button></div>`+nGroup(l,x=>`<div class="nc on" onclick="location.hash='#/nv/${x.id}'" style="cursor:pointer"><div class="nct"><b>${E(x.title)}</b><span class="nb g">পড়ুন ▶</span></div></div>`,1):'<p class="mu" style="text-align:center;margin-top:30px">এখনো কোনো নোট প্রকাশিত নেই।</p>'))}
+
 async function bDQ(sid,id,k){if(!confirm('মুছবেন?'))return;await bDel(id,sid,k);pBank(sid)}
 function bTxt(sid){sheet('📝 প্রশ্ন যোগ (Text)',`<p class="mu">এক বা একাধিক প্রশ্ন পেস্ট করুন; দুই প্রশ্নের মাঝে ফাঁকা লাইন।</p>${HLP}<textarea id="tq" rows="10" oninput="tqp()" placeholder="এখানে প্রশ্ন পেস্ট করুন" style="margin-top:8px"></textarea><p id="tqi" class="mu" style="margin:8px 0"></p><button class="bt" style="width:100%;text-align:center" onclick="bTxa('${sid}')">➕ Add to Bank</button>`)}
 async function bTxa(sid){const g=parseQ($('#tq').value.trim()).filter(x=>!x.bad);if(!g.length)return toast('কোনো সঠিক প্রশ্ন পাওয়া যায়নি');const n=await bAdd(sid,g);cl();toast(n+' টি যোগ হয়েছে ✔');pBank(sid)}
