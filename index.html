@@ -315,6 +315,7 @@ function migr(){DB.tests.forEach(t=>{let cur='';t.qs.forEach(x=>{if(x.t=='sec'){
 const secs=t=>t.qs.filter(q=>q.t=='sec');
 const LIM=200,cnt=t=>t.qs?t.qs.filter(q=>q.t!='sec').length:(t.nq||0),room=t=>LIM-cnt(t);
 function secSel(id,cur,tt){const S=secs(tt||CT);if(!S.length)return '';return `<label class="f">📂 এমসিকিউ প্রশ্নটি কোন সেকশনের আন্ডারে রাখতে চান?</label><select id="${id}" style="margin-bottom:10px"><option value="x" ${cur=='x'?'selected':''}>— সেকশন নির্বাচন করুন —</option><option value="" ${cur===''?'selected':''}>কোনো সেকশন নয়</option>${S.map(x=>`<option value="${x.id}" ${x.id==cur?'selected':''}>${E(x.q)}</option>`).join('')}</select>`}
+function secAsk(t,fn){if(!secs(t).length)return fn('');sheet('📂 সেকশন নির্বাচন',secSel('sqa','x',t)+'<div class="ac"><button class="bt" id="sqb">যোগ করুন</button></div>');$('#sqb').onclick=()=>{const v=secVal('sqa');if(v===null)return;cl();fn(v)}}
 function secVal(id){const e=$('#'+id);if(!e)return '';if(e.value=='x'){toast('কোন সেকশনের আন্ডারে রাখবেন তা নির্বাচন করুন');return null}return e.value}
 let CT=null,DR=null,QT='mc',QI=null,QIMG='',R=null,TM=0,PV=[],TB='';
 const tst=id=>DB.tests.find(t=>t.id===id);
@@ -459,7 +460,7 @@ function hiToTest(){const l=hiPick();if(!l.length)return toast('আগে প্
  sheet(l.length+' টি প্রশ্ন — কোন টেস্টে যোগ করবেন?',DB.tests.map(t=>[E(t.name)+` (${cnt(t)})`,async()=>{try{await ensureQs(t)}catch(e){return}
   const have=new Set((t.qs||[]).map(x=>x.q)),add=l.filter(x=>!have.has(x.q));if(!add.length)return toast('নির্বাচিত সব প্রশ্ন এই টেস্টে আগে থেকেই আছে');
   if(add.length>room(t))return toast(`এই টেস্টে আর ${room(t)} টি প্রশ্ন যোগ করা যাবে`);
-  add.forEach(x=>t.qs.push({...x}));norm(t);sv();cl();HSEL=new Set();toast(add.length+' টি প্রশ্ন যোগ হয়েছে ✔'+(add.length<l.length?` (${l.length-add.length} টি আগে থেকেই ছিল)`:''));go('#/t/'+t.id+'/view')}]))}
+  secAsk(t,sc=>{add.forEach(x=>t.qs.push({...x,sid:sc}));norm(t);sv();cl();HSEL=new Set();toast(add.length+' টি প্রশ্ন যোগ হয়েছে ✔'+(add.length<l.length?` (${l.length-add.length} টি আগে থেকেই ছিল)`:''));go('#/t/'+t.id+'/view')})}]))}
 function hiNew(){const l=hiPick();if(!l.length)return toast('আগে প্রশ্ন নির্বাচন করুন');
  const n=(prompt('নতুন টেস্টের নাম','নতুন টেস্ট')||'').trim();if(!n)return;if(l.length>LIM)return toast(`একটি টেস্টে সর্বোচ্চ ${LIM} টি প্রশ্ন; কম প্রশ্ন নির্বাচন করুন`);
  const t=mk(n,Math.floor(1e5+Math.random()*9e5)+'',DB.cats[1]||DB.cats[0],l.map(x=>({...x})));norm(t);DB.tests.push(t);sv();HSEL=new Set();toast('নতুন টেস্ট তৈরি হয়েছে ✔');go('#/t/'+t.id+'/view')}
@@ -488,7 +489,7 @@ function stPick(sid){const st=STUC.find(x=>x.id==sid),sh=stShown(st);let l=sh.fi
  const seen=new Set();return l.filter(x=>{const k=x.q.q;if(seen.has(k))return false;seen.add(k);return true}).map(x=>({t:x.q.t||'mc',q:x.q.q,o:x.q.o||[],a:x.q.a,e:x.q.e||'',img:x.q.img||'',sid:''}))}
 async function stToTest(sid){const l=stPick(sid);if(!l.length)return toast('কোনো প্রশ্ন নেই');
  sheet(l.length+' টি প্রশ্ন — কোন টেস্টে যোগ করবেন?',DB.tests.map(t=>[E(t.name)+` (${cnt(t)})`,async()=>{try{await ensureQs(t)}catch(e){return}if(l.length>room(t))return toast(`এই টেস্টে আর ${room(t)} টি প্রশ্ন যোগ করা যাবে`);
-  l.forEach(x=>t.qs.push({...x}));norm(t);sv();cl();SEL=new Set();toast(l.length+' টি প্রশ্ন যোগ হয়েছে ✔');go('#/t/'+t.id+'/view')}]))}
+  secAsk(t,sc=>{l.forEach(x=>t.qs.push({...x,sid:sc}));norm(t);sv();cl();SEL=new Set();toast(l.length+' টি প্রশ্ন যোগ হয়েছে ✔');go('#/t/'+t.id+'/view')})}]))}
 function stNew(sid){const st=STUC.find(x=>x.id==sid),l=stPick(sid);if(!l.length)return toast('কোনো প্রশ্ন নেই');
  const n=(prompt('নতুন টেস্টের নাম',st.name+' — ভুল প্রশ্ন')||'').trim();if(!n)return;if(l.length>LIM)return toast(`একটি টেস্টে সর্বোচ্চ ${LIM} টি প্রশ্ন; কম প্রশ্ন নির্বাচন করুন`);
  const t=mk(n,Math.floor(1e5+Math.random()*9e5)+'',DB.cats[1]||DB.cats[0],l.map(x=>({...x})));norm(t);DB.tests.push(t);sv();SEL=new Set();toast('নতুন টেস্ট তৈরি হয়েছে ✔');go('#/t/'+t.id+'/view')}
@@ -815,7 +816,7 @@ function bsToTest(){const l=bsPick();if(!l.length)return toast('আগে প্
  sheet(l.length+' টি প্রশ্ন — কোন টেস্টে যোগ করবেন?',DB.tests.map(t=>[E(t.name)+` (${cnt(t)})`,async()=>{try{await ensureQs(t)}catch(e){return}
   const have=new Set((t.qs||[]).map(x=>x.q)),add=l.filter(x=>!have.has(x.q));if(!add.length)return toast('নির্বাচিত সব প্রশ্ন এই টেস্টে আগে থেকেই আছে');
   if(add.length>room(t))return toast(`এই টেস্টে আর ${room(t)} টি প্রশ্ন যোগ করা যাবে`);
-  add.forEach(x=>t.qs.push({...x}));norm(t);sv();cl();BSEL=new Map();toast(add.length+' টি প্রশ্ন যোগ হয়েছে ✔'+(add.length<l.length?` (${l.length-add.length} টি আগে থেকেই ছিল)`:''));go('#/t/'+t.id+'/view')}]))}
+  secAsk(t,sc=>{add.forEach(x=>t.qs.push({...x,sid:sc}));norm(t);sv();cl();BSEL=new Map();toast(add.length+' টি প্রশ্ন যোগ হয়েছে ✔'+(add.length<l.length?` (${l.length-add.length} টি আগে থেকেই ছিল)`:''));go('#/t/'+t.id+'/view')})}]))}
 function bsNew(){const l=bsPick();if(!l.length)return toast('আগে প্রশ্ন নির্বাচন করুন');
  const n=(prompt('নতুন টেস্টের নাম','নতুন টেস্ট')||'').trim();if(!n)return;if(l.length>LIM)return toast(`একটি টেস্টে সর্বোচ্চ ${LIM} টি প্রশ্ন; কম প্রশ্ন নির্বাচন করুন`);
  const t=mk(n,Math.floor(1e5+Math.random()*9e5)+'',DB.cats[1]||DB.cats[0],l.map(x=>({...x})));norm(t);DB.tests.push(t);sv();BSEL=new Map();toast('নতুন টেস্ট তৈরি হয়েছে ✔');go('#/t/'+t.id+'/view')}
@@ -1039,9 +1040,10 @@ function bCsv(sid){const f=D.createElement('input');f.type='file';f.accept='.csv
  if(!g.length)return toast('কোনো সঠিক প্রশ্ন পাওয়া যায়নি');const n=await bAdd(sid,g);toast(n+' টি যোগ ✔'+(rows.length>n?' ('+(rows.length-n)+' টি বাদ)':''));pBank(sid)};r.readAsText(f.files[0])};f.click()}
 function bTest(sid){if(!DB.tests.length)return toast('কোনো টেস্ট নেই');sheet('কোন টেস্টে যোগ করবেন?',DB.tests.map(t=>[E(t.name)+` (${cnt(t)}/${LIM})`,()=>bPick(sid,t.id)]))}
 async function bPick(sid,tid){const t=tst(tid);await ensureQs(t);const r=room(t);if(r<=0)return toast(`এই টেস্টে ইতিমধ্যে ${LIM} টি প্রশ্ন আছে`);
- sheet('📤 টেস্টে যোগ করুন',`<p>টেস্ট: <b>${E(t.name)}</b><br><span class="mu">আর ${r} টি যোগ করা যাবে</span></p>${secSel('bqs','x',t)}<label class="f">কতটি প্রশ্ন?</label><input id="bqn" type="number" min="1" max="${r}" value="${Math.min(20,r)}"><label class="f">কোনগুলো?</label><select id="bqm"><option value="r">র‍্যান্ডম</option><option value="f">ক্রমানুসারে (প্রথম থেকে)</option></select><div class="ac"><button class="bt" onclick="bGo('${sid}','${tid}')">Add</button></div>`)}
-async function bGo(sid,tid){const t=tst(tid),sc=secVal('bqs');if(sc===null)return;let n=+$('#bqn').value||0;if(n<1)return toast('সংখ্যা দিন');n=Math.min(n,room(t));toast('প্রশ্ন আনা হচ্ছে…');
- const all=await bSubs(),g=await bGet([sid,...bDesc(all,sid)],n,$('#bqm').value=='r');g.forEach(x=>t.qs.push({t:'mc',q:x.q,o:x.o,a:x.a,e:x.e,img:x.img,sid:sc}));norm(t);sv();cl();toast(g.length+' টি প্রশ্ন যোগ হয়েছে ✔');if(CT&&CT.id==tid&&location.hash.startsWith('#/t/'))go('#/t/'+tid+'/view');else pBank(sid)}
+ sheet('📤 টেস্টে যোগ করুন',`<p>টেস্ট: <b>${E(t.name)}</b><br><span class="mu">আর ${r} টি যোগ করা যাবে</span></p>${secSel('bqs','x',t)}<label class="f">কতটি প্রশ্ন?</label><input id="bqn" type="number" min="1" max="${r}" value="${Math.min(20,r)}"><label class="f">কোনগুলো?</label><select id="bqm" onchange="$('#bqn').disabled=this.value=='s'"><option value="r">র‍্যান্ডম</option><option value="f">ক্রমানুসারে (প্রথম থেকে)</option>${BSEL.size?`<option value="s">✅ শুধু নির্বাচিত প্রশ্ন (${BSEL.size})</option>`:''}</select><div class="ac"><button class="bt" onclick="bGo('${sid}','${tid}')">Add</button></div>`)}
+async function bGo(sid,tid){const t=tst(tid),sc=secVal('bqs');if(sc===null)return;let g,fs=$('#bqm').value=='s';if(fs){g=bsPick();if(!g.length)return toast('আগে প্রশ্ন নির্বাচন করুন');if(g.length>room(t))return toast(`এই টেস্টে আর ${room(t)} টি যোগ করা যাবে; কম প্রশ্ন নির্বাচন করুন`)}else{let n=+$('#bqn').value||0;if(n<1)return toast('সংখ্যা দিন');n=Math.min(n,room(t));toast('প্রশ্ন আনা হচ্ছে…');
+ const all=await bSubs();g=await bGet([sid,...bDesc(all,sid)],n,$('#bqm').value=='r')}
+ g.forEach(x=>t.qs.push({t:'mc',q:x.q,o:x.o,a:x.a,e:x.e,img:x.img,sid:sc}));norm(t);if(fs)BSEL=new Map();sv();cl();toast(g.length+' টি প্রশ্ন যোগ হয়েছে ✔');if(CT&&CT.id==tid&&location.hash.startsWith('#/t/'))go('#/t/'+tid+'/view');else pBank(sid)}
 async function toBank(){let sb=[];try{sb=await bSubs()}catch(e){return toast('Question Bank পাওয়া যাচ্ছে না')}
  sheet('কোন বিষয়ে সংরক্ষণ করবেন?',[...sb.map(b=>[E(b.lb)+` (${b.n})`,()=>bSave(b.id)]),['➕ নতুন বিষয়',async()=>{const n=(prompt('বিষয়ের নাম')||'').trim();if(n)bSave(await bNew(n))}]])}
 async function bSave(sid){const g=CT.qs.filter(x=>x.t=='mc');if(!g.length)return toast('কোনো MCQ নেই');bAddBg(sid,g)}
@@ -1079,7 +1081,7 @@ async function srToTest(){if(!SSEL.size)return toast('আগে প্রশ্�
  sheet(l.length+' টি প্রশ্ন — কোন টেস্টে যোগ করবেন?',DB.tests.map(t=>[E(t.name)+` (${cnt(t)})`,async()=>{try{await ensureQs(t)}catch(e){return}
   const have=new Set((t.qs||[]).map(x=>x.q)),add=l.filter(x=>!have.has(x.q));if(!add.length)return toast('নির্বাচিত সব প্রশ্ন এই টেস্টে আগে থেকেই আছে');
   if(add.length>room(t))return toast(`এই টেস্টে আর ${room(t)} টি প্রশ্ন যোগ করা যাবে`);
-  add.forEach(x=>t.qs.push({...x}));norm(t);sv();cl();SSEL.clear();toast(add.length+' টি প্রশ্ন যোগ হয়েছে ✔'+(add.length<l.length?` (${l.length-add.length} টি আগে থেকেই ছিল)`:''));go('#/t/'+t.id+'/view')}]))}
+  secAsk(t,sc=>{add.forEach(x=>t.qs.push({...x,sid:sc}));norm(t);sv();cl();SSEL.clear();toast(add.length+' টি প্রশ্ন যোগ হয়েছে ✔'+(add.length<l.length?` (${l.length-add.length} টি আগে থেকেই ছিল)`:''));go('#/t/'+t.id+'/view')})}]))}
 async function srNew(){if(!SSEL.size)return toast('আগে প্রশ্ন নির্বাচন করুন');const l=await srPick();
  const n=(prompt('নতুন টেস্টের নাম','নতুন টেস্ট')||'').trim();if(!n)return;if(l.length>LIM)return toast(`একটি টেস্টে সর্বোচ্চ ${LIM} টি প্রশ্ন; কম প্রশ্ন নির্বাচন করুন`);
  const t=mk(n,Math.floor(1e5+Math.random()*9e5)+'',DB.cats[1]||DB.cats[0],l.map(x=>({...x})));norm(t);DB.tests.push(t);sv();SSEL.clear();toast('নতুন টেস্ট তৈরি হয়েছে ✔');go('#/t/'+t.id+'/view')}
